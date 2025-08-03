@@ -1,0 +1,20 @@
+{
+  "d": {
+    "__metadata": {
+      "id": "https://hr0.chreative.com.br:1081/sap/opu/odata/sap/ZCHR_MYTIMESHEET_V2_SRV/FIButtonsCtrlSet(SaveVis=false,ApprVis=false,ReprVis=false,ReprSetVis=false,ColMotReprVis=false,ColCommentsVis=false,ColQtdHrVis=false,ColAedtmVis=false,ColUnameVis=false,ColJustifVis=false,ColSubtyAusVis=false)",
+      "uri": "https://hr0.chreative.com.br:1081/sap/opu/odata/sap/ZCHR_MYTIMESHEET_V2_SRV/FIButtonsCtrlSet(SaveVis=false,ApprVis=false,ReprVis=false,ReprSetVis=false,ColMotReprVis=false,ColCommentsVis=false,ColQtdHrVis=false,ColAedtmVis=false,ColUnameVis=false,ColJustifVis=false,ColSubtyAusVis=false)",
+      "type": "ZCHR_MYTIMESHEET_V2_SRV.FIButtonsCtrl"
+    },
+    "SaveVis": false,
+    "ApprVis": false,
+    "ReprVis": false,
+    "ReprSetVis": false,
+    "ColMotReprVis": false,
+    "ColCommentsVis": false,
+    "ColQtdHrVis": false,
+    "ColAedtmVis": false,
+    "ColUnameVis": false,
+    "ColJustifVis": false,
+    "ColSubtyAusVis": false
+  }
+}

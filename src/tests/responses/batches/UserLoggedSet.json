@@ -1,0 +1,23 @@
+{
+  "d": {
+    "results": [
+      {
+        "__metadata": {
+          "id": "https://hr0.chreative.com.br:1081/sap/opu/odata/sap/ZCHR_DECLARATIONS_V2_SRV/UserLoggedSet(UsridLu='UkVOQVRPLk9SRE9OSE9AQ0hSRUFUSVZFLkNPTS5CUg%3D%3D',PernrLu='00000107',ProxyLu='',Pernr='00000107')",
+          "uri": "https://hr0.chreative.com.br:1081/sap/opu/odata/sap/ZCHR_DECLARATIONS_V2_SRV/UserLoggedSet(UsridLu='UkVOQVRPLk9SRE9OSE9AQ0hSRUFUSVZFLkNPTS5CUg%3D%3D',PernrLu='00000107',ProxyLu='',Pernr='00000107')",
+          "type": "ZCHR_DECLARATIONS_V2_SRV.UserLogged"
+        },
+        "UsridLu": "UkVOQVRPLk9SRE9OSE9AQ0hSRUFUSVZFLkNPTS5CUg==",
+        "PernrLu": "00000107",
+        "ProxyLu": "",
+        "Pernr": "00000107",
+        "Sapuser": "S0024710650",
+        "Ename": "RENATO ORDONHO",
+        "Stat2": "3",
+        "St2tx": "ativo",
+        "IsDefaultAssignment": true,
+        "CanProxy": false
+      }
+    ]
+  }
+}

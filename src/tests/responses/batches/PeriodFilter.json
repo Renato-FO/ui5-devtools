@@ -1,0 +1,12 @@
+{
+  "d": {
+    "__metadata": {
+      "id": "https://hr0.chreative.com.br:1081/sap/opu/odata/sap/ZCHR_MYTIMESHEET_V2_SRV/PeriodFilterSet(datetime'2025-08-01T00%3A00%3A00')",
+      "uri": "https://hr0.chreative.com.br:1081/sap/opu/odata/sap/ZCHR_MYTIMESHEET_V2_SRV/PeriodFilterSet(datetime'2025-08-01T00%3A00%3A00')",
+      "type": "ZCHR_MYTIMESHEET_V2_SRV.PeriodFilter"
+    },
+    "Date": "/Date(1754006400000)/",
+    "Begda": "/Date(1754006400000)/",
+    "Endda": "/Date(1754006400000)/"
+  }
+}
