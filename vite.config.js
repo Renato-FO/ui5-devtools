@@ -6,12 +6,18 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   base: './',
   plugins: [vue(), tailwindcss()],
+  resolve: {
+    alias: {
+      '@': resolve(__dirname, 'src'),
+    },
+  },
   build: {
     rollupOptions: {
       input: {
         // Suas entradas existentes
         main: resolve(__dirname, 'index.html'),
         devtools: resolve(__dirname, 'devtools.html'),
+        popup: resolve(__dirname, 'popup.html'),
 
         // --- ADIÇÕES NECESSÁRIAS ---
         // Avisa ao Vite para processar o background script

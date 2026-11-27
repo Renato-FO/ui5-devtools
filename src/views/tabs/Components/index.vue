@@ -1,465 +1,744 @@
 <script setup>
-import { ref, onMounted, computed } from "vue";
+import { ref, computed, watch, onMounted, onBeforeUnmount, toRaw } from "vue";
+import { useCrossTabSearch } from "@/composables/useCrossTabSearch.js";
+import { searchControls } from "@/utils/componentSearch.js";
+import ComponentTreeNode from "./components/ComponentTreeNode.vue";
+import ControlInspector from "./components/ControlInspector.vue";
+import ModelInspector from "./components/ModelInspector.vue";
+
+const { activeTab, pendingSearch, consumePendingSearch } = useCrossTabSearch();
 
 const componentTree = ref([]);
-const selectedComponent = ref(null);
+const models = ref([]);
+const ui5Version = ref(null);
+
+const selectedControlId = ref(null);
+const selectedFramePathKey = ref("");
+const activeSubView = ref("controls");
+
+const searchQuery = ref("");
+const searchMode = ref("all");
+const manualExpandedIds = ref(new Set());
+
 const isLoading = ref(false);
 const error = ref(null);
-const flatComponentMap = new Map();
-const searchQuery = ref("");
+const ui5NotDetected = ref(false);
+const pickerActive = ref(false);
+const selectedModelTarget = ref(null);
 
-async function getComponents() {
+let hoverThrottleTimer = null;
+let lastHoverTimestamp = 0;
+let hasInitialTreeExpand = false;
+
+function toPlainClone(val, seen = new WeakSet()) {
+  const raw = toRaw(val);
+  if (raw === null || raw === undefined) return raw;
+  const t = typeof raw;
+  if (t === "boolean" || t === "number" || t === "string") return raw;
+  if (raw instanceof Date) return raw.toISOString();
+  if (t !== "object") return undefined;
+  if (seen.has(raw)) return null;
+  seen.add(raw);
+  if (Array.isArray(raw)) {
+    return raw.map((item) => toPlainClone(item, seen));
+  }
+  const out = {};
+  for (const [k, v] of Object.entries(raw)) {
+    const cloned = toPlainClone(v, seen);
+    if (cloned !== undefined) {
+      out[k] = cloned;
+    }
+  }
+  return out;
+}
+
+function getInspectedTabId() {
+  if (typeof chrome === "undefined") return null;
+  return chrome?.devtools?.inspectedWindow?.tabId ?? null;
+}
+
+async function ensureControlsInjected(tabId) {
+  if (
+    tabId == null ||
+    typeof chrome === "undefined" ||
+    !chrome?.scripting?.executeScript
+  ) {
+    throw new Error(
+      "API chrome.scripting.executeScript indisponível ou tabId ausente."
+    );
+  }
+
+  const probe = await chrome.scripting.executeScript({
+    target: { tabId },
+    world: "MAIN",
+    func: () =>
+      Boolean(
+        window.ui5Devtools &&
+          window.ui5Devtools.__installed &&
+          typeof window.ui5Devtools.createTree === "function" &&
+          typeof window.ui5Devtools.getModels === "function"
+      ),
+  });
+
+  const alreadyInstalled = Boolean(probe?.[0]?.result);
+  if (!alreadyInstalled) {
+    await chrome.scripting.executeScript({
+      target: { tabId },
+      world: "MAIN",
+      files: ["utils/controls.js"],
+    });
+  }
+}
+
+async function execMainTool(fnName, ...args) {
+  const tabId = getInspectedTabId();
+  if (
+    tabId == null ||
+    typeof chrome === "undefined" ||
+    !chrome?.scripting?.executeScript
+  ) {
+    return {
+      sucesso: false,
+      erro: "chrome.scripting.executeScript indisponível ou tabId ausente.",
+    };
+  }
+
+  const cleanArgs = toPlainClone(args);
+  const results = await chrome.scripting.executeScript({
+    target: { tabId },
+    world: "MAIN",
+    func: (method, callArgs) => {
+      if (
+        !window.ui5Devtools ||
+        typeof window.ui5Devtools[method] !== "function"
+      ) {
+        return {
+          sucesso: false,
+          erro: `Método ui5Devtools.${method} não está disponível na página.`,
+        };
+      }
+      return window.ui5Devtools[method](...(Array.isArray(callArgs) ? callArgs : []));
+    },
+    args: [fnName, cleanArgs],
+  });
+
+  if (!results || !results[0] || results[0].result === undefined) {
+    return {
+      sucesso: false,
+      erro:
+        chrome.runtime?.lastError?.message ||
+        "Não foi possível obter uma resposta da página.",
+    };
+  }
+  return results[0].result;
+}
+
+async function callPageTool(fnName, ...args) {
+  const tabId = getInspectedTabId();
+  try {
+    await ensureControlsInjected(tabId);
+    return await execMainTool(fnName, ...args);
+  } catch (err) {
+    return {
+      sucesso: false,
+      erro: err?.message || String(err),
+    };
+  }
+}
+
+function findNodeWithAncestors(nodes, targetId, targetFpKey = "", ancestors = []) {
+  if (!Array.isArray(nodes)) return null;
+  for (const node of nodes) {
+    if (!node) continue;
+    const nodeFpKey = Array.isArray(node.framePath) ? node.framePath.join(".") : "";
+    const idMatches = node.id === targetId;
+    const fpMatches = !targetFpKey || nodeFpKey === targetFpKey;
+    if (idMatches && fpMatches) {
+      return { node, ancestors };
+    }
+    if (Array.isArray(node.content) && node.content.length > 0) {
+      const nextAncestors = node.id ? [...ancestors, node.id] : ancestors;
+      const found = findNodeWithAncestors(
+        node.content,
+        targetId,
+        targetFpKey,
+        nextAncestors
+      );
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
+function collectAllParentIds(nodes, out = new Set()) {
+  if (!Array.isArray(nodes)) return out;
+  for (const node of nodes) {
+    if (node && Array.isArray(node.content) && node.content.length > 0) {
+      if (node.id) out.add(node.id);
+      collectAllParentIds(node.content, out);
+    }
+  }
+  return out;
+}
+
+const selectedControl = computed(() => {
+  if (!selectedControlId.value) return null;
+  const match =
+    findNodeWithAncestors(
+      componentTree.value,
+      selectedControlId.value,
+      selectedFramePathKey.value
+    ) || findNodeWithAncestors(componentTree.value, selectedControlId.value, "");
+  return match ? match.node : null;
+});
+
+const searchResult = computed(() =>
+  searchControls(componentTree.value, searchQuery.value, searchMode.value)
+);
+
+const displayTree = computed(() =>
+  searchQuery.value.trim() ? searchResult.value.filteredTree : componentTree.value
+);
+
+const effectiveExpandedIds = computed(() =>
+  searchQuery.value.trim() ? searchResult.value.expandedIds : manualExpandedIds.value
+);
+
+async function getComponents({ preserveSelection = false } = {}) {
+  const tabId = getInspectedTabId();
   isLoading.value = true;
   error.value = null;
-  componentTree.value = [];
-  selectedComponent.value = null;
+  ui5NotDetected.value = false;
 
-  const injectorFunc = () => {
-    return new Promise((resolve) => {
-      const SCRIPT_ID = "ui5-devtools-controls-util";
-      if (document.getElementById(SCRIPT_ID)) {
-        return resolve(true);
+  if (!preserveSelection) {
+    selectedControlId.value = null;
+    selectedFramePathKey.value = "";
+  }
+
+  try {
+    await ensureControlsInjected(tabId);
+    const [treeRes, modelsRes] = await Promise.all([
+      execMainTool("createTree"),
+      execMainTool("getModels"),
+    ]);
+
+    if (!treeRes || typeof treeRes !== "object") {
+      error.value = "Não foi possível obter uma resposta da página.";
+      componentTree.value = [];
+    } else if (treeRes.sucesso) {
+      ui5Version.value = treeRes.ui5Version || null;
+      componentTree.value = Array.isArray(treeRes.arvore) ? treeRes.arvore : [];
+      if (componentTree.value.length > 0 && (!preserveSelection || !hasInitialTreeExpand)) {
+        manualExpandedIds.value = collectAllParentIds(componentTree.value);
+        hasInitialTreeExpand = true;
+      } else if (!preserveSelection) {
+        manualExpandedIds.value = new Set();
       }
-      const script = document.createElement("script");
-      script.id = SCRIPT_ID;
-      script.src = chrome.runtime.getURL("utils/controls.js");
-      script.onload = () => {
-        script.remove();
-        resolve(true);
-      };
-      script.onerror = () => {
-        resolve(false);
-      };
-      (document.head || document.documentElement).appendChild(script);
-    });
-  };
-
-  chrome.scripting.executeScript(
-    {
-      target: { tabId: chrome.devtools.inspectedWindow.tabId },
-      func: injectorFunc,
-    },
-    (injectionResults) => {
       if (
-        chrome.runtime.lastError ||
-        !injectionResults ||
-        !injectionResults[0].result
+        componentTree.value.length === 0 &&
+        (treeRes.ui5Detected === false || !treeRes.ui5Version)
       ) {
-        error.value = `Erro ao injetar o script de utilitários: ${
-          chrome.runtime.lastError?.message || "Falha desconhecida."
-        }. Verifique se o ficheiro está em 'public/utils/' e se o manifest.json está correto.`;
-        isLoading.value = false;
-        return;
+        ui5NotDetected.value = true;
       }
-
-      chrome.scripting
-        .executeScript({
-          target: { tabId: chrome.devtools.inspectedWindow.tabId },
-          world: "MAIN",
-          func: () => window.ui5Devtools.createTree(),
-        })
-        .then((results) => {
-          if (!results || !results[0] || !results[0].result) {
-            error.value = "Não foi possível obter uma resposta da página.";
-            isLoading.value = false;
-            return;
-          }
-          const result = results[0].result;
-          if (result.sucesso) {
-            componentTree.value = result.arvore;
-            error.value = null;
-          } else {
-            console.error("Erro:", result.erro);
-            error.value = `Erro ao gerar árvore: ${result.erro}`;
-          }
-          isLoading.value = false;
-        });
-    }
-  );
-}
-
-const filteredTree = computed(() => {
-  const query = searchQuery.value.toLowerCase().trim();
-  if (!query) {
-    return componentTree.value;
-  }
-  function filterNodes(nodes) {
-    const result = [];
-    for (const node of nodes) {
-      const idMatch = node.id && node.id.toLowerCase().includes(query);
-      const valueMatch =
-        node.value && String(node.value).toLowerCase().includes(query);
-      const selfMatch = idMatch || valueMatch;
-      const filteredChildren = node.content ? filterNodes(node.content) : [];
-      if (selfMatch || filteredChildren.length > 0) {
-        result.push({ ...node, content: filteredChildren });
+      if (preserveSelection && selectedControlId.value && !selectedControl.value) {
+        selectedControlId.value = null;
+        selectedFramePathKey.value = "";
       }
-    }
-    return result;
-  }
-  return filterNodes(componentTree.value);
-});
-
-function buildTreeHtml(nodes) {
-  if (!nodes || nodes.length === 0) return "";
-  let html = '<ul class="tree-list">';
-  for (const node of nodes) {
-    const hasChildren = node.content && node.content.length > 0;
-    if (node.id) {
-      flatComponentMap.set(node.id, node);
-    }
-    html += `<li data-id="${node.id || ""}" class="${
-      hasChildren ? "parent" : ""
-    } ${searchQuery.value ? "expanded" : ""}">`;
-    html += '<div class="node-line">';
-    if (hasChildren) {
-      html += '<span class="arrow-toggle">▶</span>';
     } else {
-      html += '<span class="arrow-placeholder"></span>';
+      componentTree.value = [];
+      if (treeRes.ui5Detected === false) {
+        ui5NotDetected.value = true;
+      } else {
+        error.value = `Erro ao gerar árvore: ${treeRes.erro || "Falha desconhecida."}`;
+      }
     }
-    html += `<span class="node-details"><span class="node-name">${node.name}</span>`;
-    if (node.id) {
-      html += `<span class="node-id"> #${node.id}</span>`;
+
+    if (modelsRes && modelsRes.sucesso) {
+      models.value = Array.isArray(modelsRes.models) ? modelsRes.models : [];
+    } else if (!preserveSelection) {
+      models.value = [];
     }
-    html += "</span></div>";
-    if (hasChildren) {
-      html += buildTreeHtml(node.content);
+  } catch (err) {
+    componentTree.value = [];
+    if (!preserveSelection) {
+      models.value = [];
     }
-    html += "</li>";
+    error.value = `Erro ao injetar script de utilitários: ${
+      err?.message || "Falha desconhecida."
+    }`;
+  } finally {
+    isLoading.value = false;
   }
-  html += "</ul>";
-  return html;
 }
 
-const treeHtml = computed(() => {
-  flatComponentMap.clear();
-  return buildTreeHtml(filteredTree.value);
-});
+async function refreshModelsOnly() {
+  const res = await callPageTool("getModels");
+  if (res && res.sucesso) {
+    models.value = Array.isArray(res.models) ? res.models : [];
+  }
+}
 
-function handleTreeClick(event) {
-  const arrow = event.target.closest(".arrow-toggle");
-  if (arrow) {
-    const parentLi = arrow.closest("li");
-    parentLi.classList.toggle("expanded");
+function handleSelectNode(node) {
+  if (!node) return;
+  selectedControlId.value = node.id || null;
+  selectedFramePathKey.value = Array.isArray(node.framePath)
+    ? node.framePath.join(".")
+    : "";
+}
+
+function handleToggleNode(nodeId) {
+  if (!nodeId) return;
+  const next = new Set(manualExpandedIds.value);
+  if (next.has(nodeId)) {
+    next.delete(nodeId);
+  } else {
+    next.add(nodeId);
+  }
+  manualExpandedIds.value = next;
+}
+
+function expandAllNodes() {
+  manualExpandedIds.value = collectAllParentIds(componentTree.value);
+}
+
+function collapseAllNodes() {
+  manualExpandedIds.value = new Set();
+}
+
+function handleNodeHover(node) {
+  if (!node || !node.id) return;
+  const now = Date.now();
+  const runHighlight = () => {
+    lastHoverTimestamp = Date.now();
+    callPageTool("highlightElement", node.id, node.framePath || []);
+  };
+  if (now - lastHoverTimestamp >= 80) {
+    if (hoverThrottleTimer) {
+      clearTimeout(hoverThrottleTimer);
+      hoverThrottleTimer = null;
+    }
+    runHighlight();
+  } else {
+    if (hoverThrottleTimer) clearTimeout(hoverThrottleTimer);
+    hoverThrottleTimer = setTimeout(runHighlight, 80);
+  }
+}
+
+function handleTreeMouseLeave() {
+  if (hoverThrottleTimer) {
+    clearTimeout(hoverThrottleTimer);
+    hoverThrottleTimer = null;
+  }
+  callPageTool("removeHighlight");
+}
+
+async function togglePicker() {
+  if (pickerActive.value) {
+    pickerActive.value = false;
+    await callPageTool("stopElementPicker");
     return;
   }
-  const targetLi = event.target.closest("li[data-id]");
-  if (targetLi && targetLi.dataset.id) {
-    const componentId = targetLi.dataset.id;
-    const component = flatComponentMap.get(componentId);
-    if (component) {
-      selectComponent(component);
+  const res = await callPageTool("startElementPicker");
+  if (res && res.sucesso) {
+    pickerActive.value = true;
+  } else if (res?.erro) {
+    error.value = res.erro;
+  }
+}
+
+async function selectControlById(controlId, framePath = []) {
+  if (!controlId) return;
+  activeSubView.value = "controls";
+  const fpKey = Array.isArray(framePath) ? framePath.join(".") : "";
+
+  let found =
+    findNodeWithAncestors(componentTree.value, controlId, fpKey) ||
+    findNodeWithAncestors(componentTree.value, controlId, "");
+
+  if (!found) {
+    await getComponents({ preserveSelection: true });
+    found =
+      findNodeWithAncestors(componentTree.value, controlId, fpKey) ||
+      findNodeWithAncestors(componentTree.value, controlId, "");
+  }
+
+  if (found) {
+    if (
+      searchQuery.value.trim() &&
+      !searchResult.value.matchingIds.has(found.node.id)
+    ) {
+      searchQuery.value = "";
     }
+    const nextExpanded = new Set(manualExpandedIds.value);
+    for (const ancId of found.ancestors) {
+      nextExpanded.add(ancId);
+    }
+    manualExpandedIds.value = nextExpanded;
+    selectedControlId.value = found.node.id;
+    selectedFramePathKey.value = Array.isArray(found.node.framePath)
+      ? found.node.framePath.join(".")
+      : "";
   }
 }
 
-function selectComponent(component) {
-  selectedComponent.value = component;
-}
-
-function highlightElement(componentId) {
-  if (!componentId) return;
-  chrome.scripting.executeScript({
-    target: { tabId: chrome.devtools.inspectedWindow.tabId },
-    world: "MAIN",
-    func: (id) => {
-      const OVERLAY_ID = "ui5-devtool-highlight-overlay";
-      let overlay = document.getElementById(OVERLAY_ID);
-      if (!overlay) {
-        overlay = document.createElement("div");
-        overlay.id = OVERLAY_ID;
-        overlay.style.position = "absolute";
-        overlay.style.zIndex = "2147483647";
-        overlay.style.pointerEvents = "none";
-        overlay.style.backgroundColor = "rgba(66, 165, 245, 0.2)";
-        overlay.style.outline = "2px solid #42a5f5";
-        overlay.style.boxSizing = "border-box";
-        document.body.appendChild(overlay);
-      }
-      const control = sap.ui.getCore().byId(id);
-      if (!control) {
-        overlay.style.display = "none";
-        return;
-      }
-      let targetDomRef = control.getDomRef();
-      if (!targetDomRef) {
-        overlay.style.display = "none";
-        return;
-      }
-      let rect = targetDomRef.getBoundingClientRect();
-      if (rect.width === 0 && rect.height === 0) {
-        let parent = targetDomRef.parentElement;
-        while (parent) {
-          const parentRect = parent.getBoundingClientRect();
-          if (parentRect.width > 0 || parentRect.height > 0) {
-            rect = parentRect;
-            break;
-          }
-          parent = parent.parentElement;
-        }
-      }
-      if (rect.width > 0 || rect.height > 0) {
-        overlay.style.top = `${rect.top + window.scrollY}px`;
-        overlay.style.left = `${rect.left + window.scrollX}px`;
-        overlay.style.width = `${rect.width}px`;
-        overlay.style.height = `${rect.height}px`;
-        overlay.style.display = "block";
-      } else {
-        overlay.style.display = "none";
-      }
-    },
-    args: [componentId],
-  });
-}
-
-function removeHighlight() {
-  chrome.scripting.executeScript({
-    target: { tabId: chrome.devtools.inspectedWindow.tabId },
-    world: "MAIN",
-    func: () => {
-      const OVERLAY_ID = "ui5-devtool-highlight-overlay";
-      const overlay = document.getElementById(OVERLAY_ID);
-      if (overlay) {
-        overlay.style.display = "none";
-      }
-    },
-  });
-}
-
-function handleMouseOver(event) {
-  const targetLi = event.target.closest("li[data-id]");
-  if (targetLi && targetLi.dataset.id) {
-    highlightElement(targetLi.dataset.id);
+function onRuntimeMessage(message, sender) {
+  if (!message || message.type !== "ui5-element-picked") return;
+  const inspectedTabId = getInspectedTabId();
+  const msgTabId = message.tabId ?? sender?.tab?.id ?? null;
+  if (inspectedTabId != null && msgTabId != null && msgTabId !== inspectedTabId) {
+    return;
+  }
+  pickerActive.value = false;
+  if (message.controlId) {
+    selectControlById(message.controlId, message.framePath || []);
   }
 }
 
-function handleMouseLeave() {
-  removeHighlight();
+async function handleUpdateProperty({ controlId, propertyName, value, framePath, done }) {
+  const res = await callPageTool("setControlProperty", controlId, propertyName, value, framePath);
+  if (res && res.sucesso) {
+    await getComponents({ preserveSelection: true });
+    done?.({ ok: true, appliedValue: res.appliedValue });
+  } else {
+    done?.({ ok: false, error: res?.erro || "Erro ao atualizar propriedade." });
+  }
 }
+
+async function handleUpdateBinding({ controlId, propertyName, value, framePath, done }) {
+  const res = await callPageTool("setBindingValue", controlId, propertyName, value, framePath);
+  if (res && res.sucesso) {
+    await getComponents({ preserveSelection: true });
+    done?.({ ok: true, appliedValue: res.appliedValue });
+  } else {
+    done?.({ ok: false, error: res?.erro || "Erro ao atualizar binding." });
+  }
+}
+
+async function handleUpdateModel({ ownerId, modelName, path, value, framePath, done }) {
+  const res = await callPageTool("setModelProperty", ownerId, modelName, path, value, framePath);
+  if (res && res.sucesso) {
+    await getComponents({ preserveSelection: true });
+    done?.({ ok: true, appliedValue: res.appliedValue });
+  } else {
+    done?.({ ok: false, error: res?.erro || "Erro ao atualizar modelo." });
+  }
+}
+
+function handleInspectInModel({ modelName, path }) {
+  selectedModelTarget.value = {
+    modelName: modelName || "",
+    path: path || "/",
+    ts: Date.now(),
+  };
+  activeSubView.value = "models";
+}
+
+function handleFindSharingControls({ modelName, path }) {
+  activeSubView.value = "controls";
+  searchMode.value = "model";
+  const normModel = modelName && modelName !== "(Default)" ? modelName : "";
+  searchQuery.value = normModel ? `${normModel}>${path || ""}` : path || "";
+}
+
+watch(
+  pendingSearch,
+  (next) => {
+    if (!next) return;
+    const req = consumePendingSearch();
+    if (!req) return;
+    activeSubView.value = "controls";
+    searchMode.value = req.mode || "all";
+    searchQuery.value = req.query || "";
+    if (componentTree.value.length === 0 && !isLoading.value) {
+      getComponents({ preserveSelection: true });
+    }
+  },
+  { immediate: true }
+);
+
+watch(activeTab, (tab) => {
+  if (tab !== "Components") {
+    if (pickerActive.value) {
+      pickerActive.value = false;
+      callPageTool("stopElementPicker");
+    }
+    callPageTool("removeHighlight");
+  }
+});
 
 onMounted(() => {
-  getComponents();
+  if (typeof chrome !== "undefined" && chrome?.runtime?.onMessage?.addListener) {
+    chrome.runtime.onMessage.addListener(onRuntimeMessage);
+  }
+  if (!isLoading.value) {
+    getComponents();
+  }
+});
+
+onBeforeUnmount(() => {
+  if (hoverThrottleTimer) {
+    clearTimeout(hoverThrottleTimer);
+    hoverThrottleTimer = null;
+  }
+  if (typeof chrome !== "undefined" && chrome?.runtime?.onMessage?.removeListener) {
+    chrome.runtime.onMessage.removeListener(onRuntimeMessage);
+  }
+  if (pickerActive.value) {
+    pickerActive.value = false;
+    callPageTool("stopElementPicker");
+  }
+  callPageTool("removeHighlight");
 });
 </script>
 
 <template>
-  <div class="flex w-full h-full">
-    <div class="w-2/5 flex flex-col border-r border-gray-700">
-      <div
-        class="p-3 border-b border-gray-700 flex items-center justify-between"
-      >
-        <h1 class="text-xl font-bold text-white">Árvore de Componentes</h1>
+  <div class="flex flex-col w-full h-full min-h-0 bg-gray-900 text-gray-300">
+    <!-- Top Sub-toolbar -->
+    <div class="px-3 py-2 border-b border-gray-700 bg-gray-800/70 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
         <button
-          @click="getComponents"
-          title="Analisar Componentes"
-          class="p-2 text-gray-400 hover:text-white hover:bg-gray-700 rounded-full"
-          :disabled="isLoading"
+          type="button"
+          data-subview="controls"
+          :class="[
+            'px-3 py-1 text-xs rounded-full font-medium transition-colors',
+            activeSubView === 'controls'
+              ? 'bg-blue-600 text-white'
+              : 'bg-gray-700 hover:bg-gray-600 text-gray-300',
+          ]"
+          @click="activeSubView = 'controls'"
         >
-          <svg
-            v-if="!isLoading"
-            xmlns="http://www.w3.org/2000/svg"
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M2.5 2v6h6M21.5 22v-6h-6" />
-            <path d="M22 11.5A10 10 0 0 0 3.5 12.5" />
-            <path d="M2 12.5a10 10 0 0 0 18.5-1" />
-          </svg>
-          <svg
-            v-else
-            class="animate-spin"
-            xmlns="http://www.w3.org/2000/svg"
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <line x1="12" y1="2" x2="12" y2="6"></line>
-            <line x1="12" y1="18" x2="12" y2="22"></line>
-            <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
-            <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
-            <line x1="2" y1="12" x2="6" y2="12"></line>
-            <line x1="18" y1="12" x2="22" y2="12"></line>
-            <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
-            <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
-          </svg>
+          Controles
         </button>
-      </div>
-      <div class="p-2 border-b border-gray-700">
-        <input
-          type="text"
-          v-model="searchQuery"
-          placeholder="Filtrar por ID ou valor..."
-          class="w-full bg-gray-800 text-white p-2 rounded border border-gray-600 focus:outline-none focus:border-blue-500"
-        />
-      </div>
-      <div class="flex-grow overflow-y-auto p-2 font-mono text-xs">
-        <div v-if="isLoading" class="text-gray-500 text-center p-4">
-          Analisando...
-        </div>
-        <div v-else-if="error" class="text-yellow-400 p-4 whitespace-pre-wrap">
-          {{ error }}
-        </div>
-        <div
-          v-else-if="!componentTree || componentTree.length === 0"
-          class="text-gray-500 text-center p-4"
+        <button
+          type="button"
+          data-subview="models"
+          :class="[
+            'px-3 py-1 text-xs rounded-full font-medium transition-colors',
+            activeSubView === 'models'
+              ? 'bg-blue-600 text-white'
+              : 'bg-gray-700 hover:bg-gray-600 text-gray-300',
+          ]"
+          @click="activeSubView = 'models'"
         >
-          Nenhum componente encontrado.
-        </div>
-        <div
-          v-else
-          @click="handleTreeClick"
-          @mouseover="handleMouseOver"
-          @mouseleave="handleMouseLeave"
-          v-html="treeHtml"
-        ></div>
+          Modelos ({{ models.length }})
+        </button>
+
+        <span
+          v-if="ui5Version"
+          class="px-2 py-0.5 text-[11px] rounded bg-gray-700/80 text-cyan-300 font-mono"
+        >
+          UI5 {{ ui5Version }}
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          data-action="picker"
+          :class="[
+            'px-2.5 py-1 text-xs rounded font-medium transition-colors',
+            pickerActive
+              ? 'bg-amber-600 text-white hover:bg-amber-500'
+              : 'bg-gray-700 hover:bg-gray-600 text-gray-200',
+          ]"
+          @click="togglePicker"
+        >
+          {{ pickerActive ? "Cancelar Seleção (Esc)" : "Selecionar na Página" }}
+        </button>
+
+        <button
+          type="button"
+          data-action="refresh"
+          title="Recarregar árvore da página"
+          class="px-2.5 py-1 text-xs rounded bg-gray-700 hover:bg-gray-600 text-gray-200 disabled:opacity-50"
+          :disabled="isLoading"
+          @click="getComponents({ preserveSelection: true })"
+        >
+          {{ isLoading ? "Analisando..." : "Atualizar" }}
+        </button>
       </div>
     </div>
 
-    <div class="w-3/5 flex flex-col p-4 overflow-y-auto">
-      <div
-        v-if="!selectedComponent"
-        class="flex items-center justify-center h-full text-gray-500"
-      >
-        Selecione um componente na árvore para ver as suas propriedades.
-      </div>
-      <div v-else>
-        <h2 class="text-lg font-bold text-white">
-          {{ selectedComponent.name }}
-        </h2>
-        <p class="text-sm text-gray-400 mb-4">ID: {{ selectedComponent.id }}</p>
-
-        <div class="space-y-2 text-sm">
-          <h3
-            class="font-bold text-gray-200 border-b border-gray-700 pb-1 mb-2"
-          >
-            Propriedades
-          </h3>
-          <div class="flex flex-col">
-            <span class="text-gray-400">Valor:</span>
-            <span
-              class="text-green-400 font-semibold whitespace-pre-wrap break-all"
-              >{{ selectedComponent.value ?? "N/A" }}</span
+    <!-- Sub-view: Controls Tree + Inspector -->
+    <div v-if="activeSubView === 'controls'" class="flex-1 flex min-h-0">
+      <!-- Left Pane: Tree -->
+      <div class="w-2/5 flex flex-col border-r border-gray-700 min-h-0">
+        <div class="p-2 border-b border-gray-700 space-y-2">
+          <div class="flex items-center gap-1.5">
+            <input
+              v-model="searchQuery"
+              type="text"
+              data-search-input
+              placeholder="Buscar por ID, valor, texto, modelo ou model>path..."
+              class="flex-1 bg-gray-800 text-white text-xs px-2.5 py-1.5 rounded border border-gray-600 focus:outline-none focus:border-blue-500"
+            />
+            <button
+              v-if="searchQuery"
+              type="button"
+              data-action="clear-search"
+              class="px-2 py-1.5 text-xs rounded bg-gray-700 hover:bg-gray-600 text-gray-200"
+              @click="searchQuery = ''"
             >
-          </div>
-          <div class="flex justify-between pt-2">
-            <span class="text-gray-400">Ativado:</span>
-            <span
-              :class="
-                selectedComponent.enabled ? 'text-green-400' : 'text-red-400'
-              "
-              >{{ selectedComponent.enabled ?? "N/A" }}</span
-            >
-          </div>
-          <div class="flex justify-between">
-            <span class="text-gray-400">Visível:</span>
-            <span
-              :class="
-                selectedComponent.visible ? 'text-green-400' : 'text-red-400'
-              "
-              >{{ selectedComponent.visible ?? "N/A" }}</span
-            >
+              Limpar
+            </button>
           </div>
 
-          <h3
-            class="font-bold text-gray-200 border-b border-gray-700 pb-1 mb-2 pt-4"
-          >
-            Bindings
-          </h3>
-          <div
-            v-if="
-              selectedComponent.bindings && selectedComponent.bindings.length
-            "
-          >
-            <div
-              v-for="(binding, index) in selectedComponent.bindings"
-              :key="index"
-              class="mb-3 p-2 bg-gray-800 rounded"
-            >
-              <div class="font-semibold text-blue-400">
-                {{ binding.property }}
-              </div>
-              <div class="flex justify-between">
-                <span class="text-gray-400">Model:</span>
-                <span class="text-yellow-400">{{ binding.model }}</span>
-              </div>
-              <div class="flex justify-between">
-                <span class="text-gray-400">Path:</span>
-                <span class="text-yellow-400">{{ binding.path }}</span>
-              </div>
-              <div class="flex justify-between">
-                <span class="text-gray-400">Mode:</span>
-                <span class="text-yellow-400">{{ binding.mode }}</span>
-              </div>
-              <div class="flex justify-between">
-                <span class="text-gray-400">Value:</span>
-                <span class="text-yellow-400 whitespace-pre-wrap break-all">{{
-                  binding.value
-                }}</span>
-              </div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1">
+              <button
+                v-for="m in [
+                  { id: 'all', label: 'Tudo' },
+                  { id: 'value', label: 'Valor/Texto' },
+                  { id: 'model', label: 'Modelo/Path' },
+                ]"
+                :key="m.id"
+                type="button"
+                :data-search-mode="m.id"
+                :class="[
+                  'px-2 py-0.5 text-[11px] rounded-full transition-colors',
+                  searchMode === m.id
+                    ? 'bg-blue-600 text-white'
+                    : 'bg-gray-700 hover:bg-gray-600 text-gray-300',
+                ]"
+                @click="searchMode = m.id"
+              >
+                {{ m.label }}
+              </button>
+            </div>
+
+            <div class="flex items-center gap-1 text-[11px]">
+              <button
+                type="button"
+                class="px-1.5 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-gray-400 hover:text-gray-200"
+                @click="expandAllNodes"
+              >
+                Expandir
+              </button>
+              <button
+                type="button"
+                class="px-1.5 py-0.5 rounded bg-gray-800 hover:bg-gray-700 text-gray-400 hover:text-gray-200"
+                @click="collapseAllNodes"
+              >
+                Recolher
+              </button>
             </div>
           </div>
-          <div v-else class="text-gray-500">Nenhum binding encontrado.</div>
+        </div>
+
+        <div
+          class="flex-1 overflow-y-auto p-2 font-mono text-xs"
+          @mouseleave="handleTreeMouseLeave"
+        >
+          <div v-if="isLoading && componentTree.length === 0" class="text-gray-400 text-center p-6">
+            Analisando árvore UI5...
+          </div>
+
+          <div
+            v-else-if="error"
+            data-state="error"
+            class="p-4 m-2 rounded bg-red-950/40 border border-red-700/60 text-yellow-300 space-y-2"
+          >
+            <div class="whitespace-pre-wrap">{{ error }}</div>
+            <button
+              type="button"
+              data-action="retry"
+              class="px-3 py-1 text-xs rounded bg-blue-600 hover:bg-blue-500 text-white"
+              @click="getComponents()"
+            >
+              Tentar novamente
+            </button>
+          </div>
+
+          <div
+            v-else-if="ui5NotDetected"
+            data-state="ui5-not-detected"
+            class="p-6 text-center text-gray-400 space-y-3"
+          >
+            <div class="text-sm font-semibold text-gray-200">
+              SAPUI5 não detectado nesta página.
+            </div>
+            <p class="text-xs text-gray-500">
+              Verifique se a aplicação UI5 terminou de carregar ou tente analisar novamente.
+            </p>
+            <button
+              type="button"
+              data-action="retry"
+              class="px-3 py-1.5 text-xs rounded bg-blue-600 hover:bg-blue-500 text-white"
+              @click="getComponents()"
+            >
+              Tentar novamente
+            </button>
+          </div>
+
+          <div
+            v-else-if="!displayTree || displayTree.length === 0"
+            data-state="empty"
+            class="text-gray-500 text-center p-6 space-y-2"
+          >
+            <div>
+              {{
+                searchQuery.trim()
+                  ? "Nenhum componente encontrado para a busca."
+                  : "Nenhum componente encontrado."
+              }}
+            </div>
+            <button
+              v-if="searchQuery.trim()"
+              type="button"
+              class="px-2.5 py-1 text-xs rounded bg-gray-700 hover:bg-gray-600 text-gray-200"
+              @click="searchQuery = ''"
+            >
+              Limpar busca
+            </button>
+          </div>
+
+          <ul v-else role="tree" class="list-none m-0 p-0 space-y-0.5">
+            <ComponentTreeNode
+              v-for="(node, idx) in displayTree"
+              :key="`${node.id || 'root'}-${idx}`"
+              :node="node"
+              :depth="0"
+              :selected-id="selectedControlId"
+              :selected-frame-path-key="selectedFramePathKey"
+              :expanded-ids="effectiveExpandedIds"
+              :matching-ids="searchResult.matchingIds"
+              :match-reasons="searchResult.matchReasons"
+              @select="handleSelectNode"
+              @toggle="handleToggleNode"
+              @hover="handleNodeHover"
+            />
+          </ul>
         </div>
       </div>
+
+      <!-- Right Pane: Control Inspector -->
+      <div data-testid="control-inspector" class="w-3/5 overflow-y-auto p-4 min-h-0">
+        <ControlInspector
+          :control="selectedControl"
+          @update-property="handleUpdateProperty"
+          @update-binding="handleUpdateBinding"
+          @inspect-in-model="handleInspectInModel"
+          @find-sharing-controls="handleFindSharingControls"
+          @highlight="(ctrl) => callPageTool('highlightElement', ctrl.id, ctrl.framePath || [])"
+        />
+      </div>
+    </div>
+
+    <!-- Sub-view: Models Inspector -->
+    <div
+      v-else
+      data-testid="inspector-pane"
+      class="flex-1 min-h-0"
+    >
+      <ModelInspector
+        :models="models"
+        :tree="componentTree"
+        :target-model-path="selectedModelTarget"
+        :is-loading="isLoading"
+        @refresh="refreshModelsOnly"
+        @update-model="handleUpdateModel"
+        @find-bound-controls="handleFindSharingControls"
+      />
     </div>
   </div>
 </template>
-
-<style>
-.tree-list {
-  list-style-type: none;
-  padding-left: 0;
-}
-.tree-list ul {
-  padding-left: 1rem;
-  display: none; /* Esconde os filhos por defeito */
-}
-.tree-list li.expanded > ul {
-  display: block; /* Mostra os filhos quando o pai está expandido */
-}
-.tree-list li {
-  padding-top: 2px;
-  padding-bottom: 2px;
-}
-.node-line {
-  display: flex;
-  align-items: center;
-  padding: 2px 4px;
-  border-radius: 4px;
-}
-.node-line:hover {
-  background-color: #374151; /* gray-700 */
-}
-.arrow-toggle {
-  cursor: pointer;
-  display: inline-block;
-  width: 1rem;
-  text-align: center;
-  transition: transform 0.1s ease-in-out;
-}
-li.expanded > .node-line > .arrow-toggle {
-  transform: rotate(90deg);
-}
-.arrow-placeholder {
-  display: inline-block;
-  width: 1rem;
-}
-.node-details {
-  cursor: pointer;
-}
-.node-name {
-  color: white;
-}
-.node-id {
-  color: #9ca3af; /* gray-400 */
-}
-</style>

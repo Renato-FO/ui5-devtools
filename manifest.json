@@ -4,7 +4,16 @@
   "version": "1.0",
   "description": "Ferramenta para depurar aplicações UI5.",
   "devtools_page": "devtools.html",
-  "permissions": ["scripting", "activeTab", "tabs"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "UI5 Debugger"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": ["scripting", "activeTab", "tabs", "storage"],
   "host_permissions": ["<all_urls>"],
   "background": {
     "service_worker": "background.js"
@@ -13,12 +22,13 @@
     {
       "matches": ["<all_urls>"],
       "js": ["content.js"],
+      "run_at": "document_start",
       "all_frames": true
     }
   ],
   "web_accessible_resources": [
     {
-      "resources": ["utils/controls.js"],
+      "resources": ["utils/controls.js", "utils/networkHook.js"],
       "matches": ["<all_urls>"]
     }
   ]

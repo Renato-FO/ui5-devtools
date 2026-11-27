@@ -1,20 +1,30 @@
-import { createApp } from 'vue'
-import App from './App.vue'
-import MockJsonViewer from './views/tests/MockJsonViewer.vue'
-import "./style.css"
+import { createApp } from "vue";
+import App from "./App.vue";
+import "./style.css";
 
-const app = createApp(process.env.NODE_ENV === 'development' ? MockJsonViewer : App);
-
-if (chrome.runtime?.onMessage) {
-    chrome.runtime.onMessage.addListener((message) => {
-        if (message.type === "network-request") {
-            window.dispatchEvent(
-                new CustomEvent("network-request", { detail: message.data })
-            );
-        }
-    });
-} else {
-    console.warn("chrome.runtime.onMessage não disponível");
+export function installRuntimeMessageBridge(
+  chromeApi = typeof chrome !== "undefined" ? chrome : undefined,
+  targetWindow = typeof window !== "undefined" ? window : undefined
+) {
+  if (!chromeApi?.runtime?.onMessage || !targetWindow) return null;
+  const listener = (message, sender) => {
+    if (message?.type === "network-request") {
+      const detail =
+        message.data && typeof message.data === "object"
+          ? {
+              ...message.data,
+              tabId: message.data.tabId ?? sender?.tab?.id ?? null,
+            }
+          : message.data;
+      targetWindow.dispatchEvent(new CustomEvent("network-request", { detail }));
+    }
+  };
+  chromeApi.runtime.onMessage.addListener(listener);
+  return listener;
 }
 
-app.mount('#app');
+installRuntimeMessageBridge();
+
+if (typeof document !== "undefined" && document.querySelector("#app")) {
+  createApp(App).mount("#app");
+}

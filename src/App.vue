@@ -1,10 +1,9 @@
 <script setup>
-import { ref } from "vue";
-
 import NetworkTab from "./views/tabs/Network/index.vue";
 import ComponentsTab from "./views/tabs/Components/index.vue";
+import { useCrossTabSearch } from "./composables/useCrossTabSearch.js";
 
-const mainView = ref("Network");
+const { activeTab, setActiveTab } = useCrossTabSearch();
 </script>
 
 <template>
@@ -13,10 +12,10 @@ const mainView = ref("Network");
       class="flex-shrink-0 flex items-center border-b border-gray-700 bg-gray-800"
     >
       <button
-        @click="mainView = 'Network'"
+        @click="setActiveTab('Network')"
         :class="[
           'px-4 py-2 text-sm font-medium',
-          mainView === 'Network'
+          activeTab === 'Network'
             ? 'bg-gray-900 text-white border-b-2 border-blue-500'
             : 'text-gray-400 hover:bg-gray-700',
         ]"
@@ -24,10 +23,10 @@ const mainView = ref("Network");
         Rede
       </button>
       <button
-        @click="mainView = 'Components'"
+        @click="setActiveTab('Components')"
         :class="[
           'px-4 py-2 text-sm font-medium',
-          mainView === 'Components'
+          activeTab === 'Components'
             ? 'bg-gray-900 text-white border-b-2 border-blue-500'
             : 'text-gray-400 hover:bg-gray-700',
         ]"
@@ -42,8 +41,8 @@ const mainView = ref("Network");
         Usamos v-show em vez de v-if. O v-show apenas esconde o componente
         com CSS, mantendo o seu estado (como a lista de requisições) em memória.
       -->
-      <NetworkTab v-show="mainView === 'Network'" />
-      <ComponentsTab v-show="mainView === 'Components'" />
+      <NetworkTab v-show="activeTab === 'Network'" />
+      <ComponentsTab v-show="activeTab === 'Components'" />
     </main>
   </div>
 </template>

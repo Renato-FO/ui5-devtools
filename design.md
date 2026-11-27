@@ -6,25 +6,41 @@ This document outlines the reusable Vue components in this project.
 
 ```mermaid
 flowchart TD
-    subgraph "Views"
-        direction LR
-        A[requests]
-        B[Components]
-        C[Network]
+    subgraph "Root"
+        App[App.vue]
+        Popup[popup/index.vue]
     end
 
-    subgraph "Network Components"
+    subgraph "Tabs"
         direction LR
-        C --> D[headersTab]
-        C --> E[responseTab]
-        C --> F[decodeTab]
-        C --> G[payloadTab]
+        App --> B[Components/index.vue]
+        App --> C[Network/index.vue]
     end
 
-    subgraph "Response Tab Components"
+    subgraph "Components Tab"
         direction LR
-        E --> H[JsonViewer]
-        H --> I[JsonNode]
+        B --> B1[ComponentTreeNode.vue]
+        B --> B2[ControlInspector.vue]
+        B --> B3[ModelInspector.vue]
+    end
+
+    subgraph "Network Tab"
+        direction LR
+        C --> D[headersTab.vue]
+        C --> E[responseTab.vue]
+        C --> F[decodeTab.vue]
+        C --> G[payloadTab.vue]
+        C --> J[ReplayPanel.vue]
+        C --> K[DiffModal.vue]
+        C --> L[ExportModal.vue]
+        C --> M[MetadataDrawer.vue]
+        C --> N[MockManagerModal.vue]
+    end
+
+    subgraph "Shared Tree Nodes"
+        direction LR
+        E --> I[JsonNode.vue]
+        G --> I
     end
 ```
 

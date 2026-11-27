@@ -1,3 +1,16 @@
+2026-11-27
+Status: ⚠️ Partially Completed
+Task: Implement differential features beyond official SAP UI5 DevTools (replay/edit `$batch` & queries, diff, cURL/fetch export, `$metadata` inspector, local OData mock, live binding/model editing, reverse search, and complete `decodeTab`/`payloadTab`).
+
+Implementation:
+- Upgraded MV3 bridge and page hook (`background.js`, `src/scripts/content.js`, `src/devTools.js`, `src/utils/pageBridge.js`, `public/utils/networkHook.js`, `src/utils/mockStorage.js`, `src/utils/requestNormalizer.js`, `src/composables/useCrossTabSearch.js`).
+- Implemented OData/Diff/Export/`$metadata` utilities (`src/utils/batchParser.js`, `src/utils/odataUrl.js`, `src/utils/jsonDiff.js`, `src/utils/codeExporter.js`, `src/utils/metadataParser.js`).
+- Implemented Components tab live editing, element picker, and reverse search (`public/utils/controls.js`, `src/utils/valueCoercion.js`, `src/utils/componentSearch.js`, `src/views/tabs/Components/index.vue`, `ComponentTreeNode.vue`, `ControlInspector.vue`, `ModelInspector.vue`).
+- Completed Network tab overhaul (`src/views/tabs/Network/index.vue`, `decodeTab.vue`, `payloadTab.vue`, `headersTab.vue`, `responseTab.vue`, `JsonNode.vue`, `ReplayPanel.vue`, `DiffModal.vue`, `ExportModal.vue`, `MetadataDrawer.vue`, `MockManagerModal.vue`).
+- Updated `design.md` with the current Vue SFC Mermaid diagram.
+- Verified `npm run build` succeeds cleanly (Manifest V3 `dist/`).
+- Unit tests (`m1Bridge.test.js`, `odataUtils.test.js`, `componentsTab.test.js`, `networkTab.test.js`, `JsonViewer.test.js`) pass; 1 E2E test in `src/tests/e2e/tier1_network_features.test.js` (`devTools.js captures tabId...`) still fails on `received[0].data.tabId`.
+
 2025-08-03
 Status: ✅ Completed
 Task: Fix the Payload tab in the Network view.
@@ -12,6 +25,19 @@ Reference affected files:
 - `src/views/tabs/Network/index.vue`
 - `src/views/tabs/Network/components/payloadTab.vue`
 
+2026-11-27
+Status: ⚠️ Partially Completed
+Task: Implement differential features beyond official SAP UI5 DevTools (replay/edit `$batch` & queries, diff, cURL/fetch export, `$metadata` inspector, local OData mock, live binding/model editing, reverse search, and complete `decodeTab`/`payloadTab`).
+
+Implementation:
+- Upgraded MV3 bridge and page hook (`background.js`, `src/scripts/content.js`, `src/devTools.js`, `src/utils/pageBridge.js`, `public/utils/networkHook.js`, `src/utils/mockStorage.js`, `src/utils/requestNormalizer.js`, `src/composables/useCrossTabSearch.js`).
+- Implemented OData/Diff/Export/`$metadata` utilities (`src/utils/batchParser.js`, `src/utils/odataUrl.js`, `src/utils/jsonDiff.js`, `src/utils/codeExporter.js`, `src/utils/metadataParser.js`).
+- Implemented Components tab live editing, element picker, and reverse search (`public/utils/controls.js`, `src/utils/valueCoercion.js`, `src/utils/componentSearch.js`, `src/views/tabs/Components/index.vue`, `ComponentTreeNode.vue`, `ControlInspector.vue`, `ModelInspector.vue`).
+- Completed Network tab overhaul (`src/views/tabs/Network/index.vue`, `decodeTab.vue`, `payloadTab.vue`, `headersTab.vue`, `responseTab.vue`, `JsonNode.vue`, `ReplayPanel.vue`, `DiffModal.vue`, `ExportModal.vue`, `MetadataDrawer.vue`, `MockManagerModal.vue`).
+- Updated `design.md` with the current Vue SFC Mermaid diagram.
+- Verified `npm run build` succeeds cleanly (Manifest V3 `dist/`).
+- Unit tests (`m1Bridge.test.js`, `odataUtils.test.js`, `componentsTab.test.js`, `networkTab.test.js`, `JsonViewer.test.js`) pass; 1 E2E test in `src/tests/e2e/tier1_network_features.test.js` (`devTools.js captures tabId...`) still fails on `received[0].data.tabId`.
+
 2025-08-03
 Status: ✅ Completed
 Task: Modify the Network index to use the responseTab component.
@@ -24,6 +50,19 @@ Implementation:
 Reference affected files:
 - `src/views/tabs/Network/index.vue`
 
+2026-11-27
+Status: ⚠️ Partially Completed
+Task: Implement differential features beyond official SAP UI5 DevTools (replay/edit `$batch` & queries, diff, cURL/fetch export, `$metadata` inspector, local OData mock, live binding/model editing, reverse search, and complete `decodeTab`/`payloadTab`).
+
+Implementation:
+- Upgraded MV3 bridge and page hook (`background.js`, `src/scripts/content.js`, `src/devTools.js`, `src/utils/pageBridge.js`, `public/utils/networkHook.js`, `src/utils/mockStorage.js`, `src/utils/requestNormalizer.js`, `src/composables/useCrossTabSearch.js`).
+- Implemented OData/Diff/Export/`$metadata` utilities (`src/utils/batchParser.js`, `src/utils/odataUrl.js`, `src/utils/jsonDiff.js`, `src/utils/codeExporter.js`, `src/utils/metadataParser.js`).
+- Implemented Components tab live editing, element picker, and reverse search (`public/utils/controls.js`, `src/utils/valueCoercion.js`, `src/utils/componentSearch.js`, `src/views/tabs/Components/index.vue`, `ComponentTreeNode.vue`, `ControlInspector.vue`, `ModelInspector.vue`).
+- Completed Network tab overhaul (`src/views/tabs/Network/index.vue`, `decodeTab.vue`, `payloadTab.vue`, `headersTab.vue`, `responseTab.vue`, `JsonNode.vue`, `ReplayPanel.vue`, `DiffModal.vue`, `ExportModal.vue`, `MetadataDrawer.vue`, `MockManagerModal.vue`).
+- Updated `design.md` with the current Vue SFC Mermaid diagram.
+- Verified `npm run build` succeeds cleanly (Manifest V3 `dist/`).
+- Unit tests (`m1Bridge.test.js`, `odataUtils.test.js`, `componentsTab.test.js`, `networkTab.test.js`, `JsonViewer.test.js`) pass; 1 E2E test in `src/tests/e2e/tier1_network_features.test.js` (`devTools.js captures tabId...`) still fails on `received[0].data.tabId`.
+
 2025-08-03
 Status: ✅ Completed
 Task: Clean up the Test tab.
@@ -34,6 +73,19 @@ Implementation:
 
 Reference affected files:
 - `src/views/tabs/Network/components/testTab.vue`
+
+2026-11-27
+Status: ⚠️ Partially Completed
+Task: Implement differential features beyond official SAP UI5 DevTools (replay/edit `$batch` & queries, diff, cURL/fetch export, `$metadata` inspector, local OData mock, live binding/model editing, reverse search, and complete `decodeTab`/`payloadTab`).
+
+Implementation:
+- Upgraded MV3 bridge and page hook (`background.js`, `src/scripts/content.js`, `src/devTools.js`, `src/utils/pageBridge.js`, `public/utils/networkHook.js`, `src/utils/mockStorage.js`, `src/utils/requestNormalizer.js`, `src/composables/useCrossTabSearch.js`).
+- Implemented OData/Diff/Export/`$metadata` utilities (`src/utils/batchParser.js`, `src/utils/odataUrl.js`, `src/utils/jsonDiff.js`, `src/utils/codeExporter.js`, `src/utils/metadataParser.js`).
+- Implemented Components tab live editing, element picker, and reverse search (`public/utils/controls.js`, `src/utils/valueCoercion.js`, `src/utils/componentSearch.js`, `src/views/tabs/Components/index.vue`, `ComponentTreeNode.vue`, `ControlInspector.vue`, `ModelInspector.vue`).
+- Completed Network tab overhaul (`src/views/tabs/Network/index.vue`, `decodeTab.vue`, `payloadTab.vue`, `headersTab.vue`, `responseTab.vue`, `JsonNode.vue`, `ReplayPanel.vue`, `DiffModal.vue`, `ExportModal.vue`, `MetadataDrawer.vue`, `MockManagerModal.vue`).
+- Updated `design.md` with the current Vue SFC Mermaid diagram.
+- Verified `npm run build` succeeds cleanly (Manifest V3 `dist/`).
+- Unit tests (`m1Bridge.test.js`, `odataUtils.test.js`, `componentsTab.test.js`, `networkTab.test.js`, `JsonViewer.test.js`) pass; 1 E2E test in `src/tests/e2e/tier1_network_features.test.js` (`devTools.js captures tabId...`) still fails on `received[0].data.tabId`.
 
 2025-08-03
 Status: ✅ Completed
@@ -46,6 +98,19 @@ Implementation:
 Reference affected files:
 - `src/views/tabs/Network/components/responseTab.vue`
 - `src/views/tabs/Network/components/testTab.vue`
+
+2026-11-27
+Status: ⚠️ Partially Completed
+Task: Implement differential features beyond official SAP UI5 DevTools (replay/edit `$batch` & queries, diff, cURL/fetch export, `$metadata` inspector, local OData mock, live binding/model editing, reverse search, and complete `decodeTab`/`payloadTab`).
+
+Implementation:
+- Upgraded MV3 bridge and page hook (`background.js`, `src/scripts/content.js`, `src/devTools.js`, `src/utils/pageBridge.js`, `public/utils/networkHook.js`, `src/utils/mockStorage.js`, `src/utils/requestNormalizer.js`, `src/composables/useCrossTabSearch.js`).
+- Implemented OData/Diff/Export/`$metadata` utilities (`src/utils/batchParser.js`, `src/utils/odataUrl.js`, `src/utils/jsonDiff.js`, `src/utils/codeExporter.js`, `src/utils/metadataParser.js`).
+- Implemented Components tab live editing, element picker, and reverse search (`public/utils/controls.js`, `src/utils/valueCoercion.js`, `src/utils/componentSearch.js`, `src/views/tabs/Components/index.vue`, `ComponentTreeNode.vue`, `ControlInspector.vue`, `ModelInspector.vue`).
+- Completed Network tab overhaul (`src/views/tabs/Network/index.vue`, `decodeTab.vue`, `payloadTab.vue`, `headersTab.vue`, `responseTab.vue`, `JsonNode.vue`, `ReplayPanel.vue`, `DiffModal.vue`, `ExportModal.vue`, `MetadataDrawer.vue`, `MockManagerModal.vue`).
+- Updated `design.md` with the current Vue SFC Mermaid diagram.
+- Verified `npm run build` succeeds cleanly (Manifest V3 `dist/`).
+- Unit tests (`m1Bridge.test.js`, `odataUtils.test.js`, `componentsTab.test.js`, `networkTab.test.js`, `JsonViewer.test.js`) pass; 1 E2E test in `src/tests/e2e/tier1_network_features.test.js` (`devTools.js captures tabId...`) still fails on `received[0].data.tabId`.
 
 2025-08-03
 Status: ✅ Completed
@@ -63,6 +128,19 @@ Reference affected files:
 - `src/views/tabs/Network/components/payloadTab.vue`
 - `src/views/tabs/Network/components/decodeTab.vue`
 
+2026-11-27
+Status: ⚠️ Partially Completed
+Task: Implement differential features beyond official SAP UI5 DevTools (replay/edit `$batch` & queries, diff, cURL/fetch export, `$metadata` inspector, local OData mock, live binding/model editing, reverse search, and complete `decodeTab`/`payloadTab`).
+
+Implementation:
+- Upgraded MV3 bridge and page hook (`background.js`, `src/scripts/content.js`, `src/devTools.js`, `src/utils/pageBridge.js`, `public/utils/networkHook.js`, `src/utils/mockStorage.js`, `src/utils/requestNormalizer.js`, `src/composables/useCrossTabSearch.js`).
+- Implemented OData/Diff/Export/`$metadata` utilities (`src/utils/batchParser.js`, `src/utils/odataUrl.js`, `src/utils/jsonDiff.js`, `src/utils/codeExporter.js`, `src/utils/metadataParser.js`).
+- Implemented Components tab live editing, element picker, and reverse search (`public/utils/controls.js`, `src/utils/valueCoercion.js`, `src/utils/componentSearch.js`, `src/views/tabs/Components/index.vue`, `ComponentTreeNode.vue`, `ControlInspector.vue`, `ModelInspector.vue`).
+- Completed Network tab overhaul (`src/views/tabs/Network/index.vue`, `decodeTab.vue`, `payloadTab.vue`, `headersTab.vue`, `responseTab.vue`, `JsonNode.vue`, `ReplayPanel.vue`, `DiffModal.vue`, `ExportModal.vue`, `MetadataDrawer.vue`, `MockManagerModal.vue`).
+- Updated `design.md` with the current Vue SFC Mermaid diagram.
+- Verified `npm run build` succeeds cleanly (Manifest V3 `dist/`).
+- Unit tests (`m1Bridge.test.js`, `odataUtils.test.js`, `componentsTab.test.js`, `networkTab.test.js`, `JsonViewer.test.js`) pass; 1 E2E test in `src/tests/e2e/tier1_network_features.test.js` (`devTools.js captures tabId...`) still fails on `received[0].data.tabId`.
+
 2025-08-03
 Status: ❌ Not Completed
 Task: Apply a consistent theme to the Headers, Payload, and Decode tabs.
@@ -76,6 +154,19 @@ Reference affected files:
 - `src/views/tabs/Network/components/payloadTab.vue`
 - `src/views/tabs/Network/components/decodeTab.vue`
 
+2026-11-27
+Status: ⚠️ Partially Completed
+Task: Implement differential features beyond official SAP UI5 DevTools (replay/edit `$batch` & queries, diff, cURL/fetch export, `$metadata` inspector, local OData mock, live binding/model editing, reverse search, and complete `decodeTab`/`payloadTab`).
+
+Implementation:
+- Upgraded MV3 bridge and page hook (`background.js`, `src/scripts/content.js`, `src/devTools.js`, `src/utils/pageBridge.js`, `public/utils/networkHook.js`, `src/utils/mockStorage.js`, `src/utils/requestNormalizer.js`, `src/composables/useCrossTabSearch.js`).
+- Implemented OData/Diff/Export/`$metadata` utilities (`src/utils/batchParser.js`, `src/utils/odataUrl.js`, `src/utils/jsonDiff.js`, `src/utils/codeExporter.js`, `src/utils/metadataParser.js`).
+- Implemented Components tab live editing, element picker, and reverse search (`public/utils/controls.js`, `src/utils/valueCoercion.js`, `src/utils/componentSearch.js`, `src/views/tabs/Components/index.vue`, `ComponentTreeNode.vue`, `ControlInspector.vue`, `ModelInspector.vue`).
+- Completed Network tab overhaul (`src/views/tabs/Network/index.vue`, `decodeTab.vue`, `payloadTab.vue`, `headersTab.vue`, `responseTab.vue`, `JsonNode.vue`, `ReplayPanel.vue`, `DiffModal.vue`, `ExportModal.vue`, `MetadataDrawer.vue`, `MockManagerModal.vue`).
+- Updated `design.md` with the current Vue SFC Mermaid diagram.
+- Verified `npm run build` succeeds cleanly (Manifest V3 `dist/`).
+- Unit tests (`m1Bridge.test.js`, `odataUtils.test.js`, `componentsTab.test.js`, `networkTab.test.js`, `JsonViewer.test.js`) pass; 1 E2E test in `src/tests/e2e/tier1_network_features.test.js` (`devTools.js captures tabId...`) still fails on `received[0].data.tabId`.
+
 2025-08-03
 Status: ⚠️ Partially Completed
 Task: Apply a consistent theme to the Test tab.
@@ -86,6 +177,19 @@ Implementation:
 
 Reference affected files:
 - `src/views/tabs/Network/components/testTab.vue`
+
+2026-11-27
+Status: ⚠️ Partially Completed
+Task: Implement differential features beyond official SAP UI5 DevTools (replay/edit `$batch` & queries, diff, cURL/fetch export, `$metadata` inspector, local OData mock, live binding/model editing, reverse search, and complete `decodeTab`/`payloadTab`).
+
+Implementation:
+- Upgraded MV3 bridge and page hook (`background.js`, `src/scripts/content.js`, `src/devTools.js`, `src/utils/pageBridge.js`, `public/utils/networkHook.js`, `src/utils/mockStorage.js`, `src/utils/requestNormalizer.js`, `src/composables/useCrossTabSearch.js`).
+- Implemented OData/Diff/Export/`$metadata` utilities (`src/utils/batchParser.js`, `src/utils/odataUrl.js`, `src/utils/jsonDiff.js`, `src/utils/codeExporter.js`, `src/utils/metadataParser.js`).
+- Implemented Components tab live editing, element picker, and reverse search (`public/utils/controls.js`, `src/utils/valueCoercion.js`, `src/utils/componentSearch.js`, `src/views/tabs/Components/index.vue`, `ComponentTreeNode.vue`, `ControlInspector.vue`, `ModelInspector.vue`).
+- Completed Network tab overhaul (`src/views/tabs/Network/index.vue`, `decodeTab.vue`, `payloadTab.vue`, `headersTab.vue`, `responseTab.vue`, `JsonNode.vue`, `ReplayPanel.vue`, `DiffModal.vue`, `ExportModal.vue`, `MetadataDrawer.vue`, `MockManagerModal.vue`).
+- Updated `design.md` with the current Vue SFC Mermaid diagram.
+- Verified `npm run build` succeeds cleanly (Manifest V3 `dist/`).
+- Unit tests (`m1Bridge.test.js`, `odataUtils.test.js`, `componentsTab.test.js`, `networkTab.test.js`, `JsonViewer.test.js`) pass; 1 E2E test in `src/tests/e2e/tier1_network_features.test.js` (`devTools.js captures tabId...`) still fails on `received[0].data.tabId`.
 
 2025-08-03
 Status: ✅ Completed
