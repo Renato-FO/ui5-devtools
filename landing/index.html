@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UI5 Debugger — extensão Chrome para SAPUI5 / Fiori</title>
+  <meta name="description" content="Extensão Chrome DevTools para depurar aplicações SAPUI5 / Fiori: controles, modelos, requisições OData, replay, mocks e diff." />
+  <link rel="icon" type="image/png" href="img/icon128.png" />
+  <style>
+    @font-face { font-family: "72"; font-weight: 400; font-display: swap; src: url("https://sdk.openui5.org/resources/sap/ui/core/themes/sap_horizon/fonts/72-Regular.woff2") format("woff2"); }
+    @font-face { font-family: "72"; font-weight: 700; font-display: swap; src: url("https://sdk.openui5.org/resources/sap/ui/core/themes/sap_horizon/fonts/72-Bold.woff2") format("woff2"); }
+    :root {
+      --sapBackgroundColor: #f5f6f7;
+      --sapShellColor: #ffffff;
+      --sapBrandColor: #0070f2;
+      --sapBrandHover: #0064d9;
+      --sapTextColor: #1d2d3e;
+      --sapContentLabelColor: #556b82;
+      --sapGroupTitleColor: #1d2d3e;
+      --sapTileBackground: #ffffff;
+      --sapList_BorderColor: #e5e5e5;
+      --sapContent_Shadow0: 0 0 0.125rem rgba(34,53,72,.15), 0 0.125rem 0.25rem rgba(34,53,72,.15);
+      --sapContent_Shadow1: 0 0 0 0.0625rem rgba(34,53,72,.06), 0 0.5rem 1rem rgba(34,53,72,.15);
+      --sapInformationBg: #e1f4ff;
+      --sapInformationBorder: #0070f2;
+      --sapWarningBg: #fff8d6;
+      --sapWarningBorder: #e76500;
+      --sapSuccessColor: #256f3a;
+      --sapButton_Lite_TextColor: #0064d9;
+      --sapButton_BorderColor: #bcc3ca;
+      --mono: "72Mono", Consolas, "Courier New", monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+    body { margin: 0; background: var(--sapBackgroundColor); color: var(--sapTextColor); font: 14px/1.5 "72", "72full", Arial, Helvetica, sans-serif; -webkit-font-smoothing: antialiased; }
+    a { color: var(--sapBrandHover); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { font-family: var(--mono); font-size: .9em; background: #eff1f2; padding: .1em .35em; border-radius: 4px; }
+    kbd { font-family: var(--mono); font-size: .85em; border: 1px solid var(--sapButton_BorderColor); border-bottom-width: 2px; border-radius: 4px; padding: 0 .35em; background: #fff; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+
+    /* Shell bar */
+    .shell { position: sticky; top: 0; z-index: 10; background: var(--sapShellColor); box-shadow: var(--sapContent_Shadow0); }
+    .shell .wrap { height: 52px; display: flex; align-items: center; gap: 12px; }
+    .shell .logo { width: 28px; height: 28px; border-radius: 6px; }
+    .shell .title { font-weight: 700; font-size: 16px; color: var(--sapTextColor); }
+    .shell .secondary { color: var(--sapContentLabelColor); font-size: 14px; padding-left: 12px; border-left: 1px solid var(--sapList_BorderColor); }
+    .shell nav { margin-left: auto; display: flex; gap: 4px; }
+    .lite { display: inline-flex; align-items: center; height: 36px; padding: 0 12px; border-radius: 8px; color: var(--sapButton_Lite_TextColor); font-weight: 700; font-size: 14px; }
+    .lite:hover { background: #eaecee; text-decoration: none; }
+    @media (max-width: 680px) { .shell .secondary, .shell nav .hide-sm { display: none; } }
+
+    /* Object page header */
+    .header { background: #fff; border-bottom: 1px solid var(--sapList_BorderColor); }
+    .header .wrap { display: grid; grid-template-columns: auto 1fr auto; gap: 24px; align-items: center; padding-top: 32px; padding-bottom: 28px; }
+    .avatar { width: 96px; height: 96px; border-radius: 12px; box-shadow: var(--sapContent_Shadow0); display: block; }
+    .header h1 { margin: 0 0 4px; font-size: 32px; font-weight: 700; line-height: 1.15; }
+    .header .subtitle { margin: 0 0 14px; color: var(--sapContentLabelColor); font-size: 16px; }
+    .attrs { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+    .attr span { display: block; font-size: 12px; color: var(--sapContentLabelColor); }
+    .attr b { font-size: 14px; }
+    .status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; border-radius: 4px; padding: 2px 6px; background: #fff3b8; color: #8d2a00; }
+    .actions { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 18px; border-radius: 8px; font-weight: 700; font-size: 14px; border: 1px solid transparent; white-space: nowrap; }
+    .btn:hover { text-decoration: none; }
+    .btn svg { width: 16px; height: 16px; }
+    .btn-emph { background: var(--sapBrandColor); color: #fff; }
+    .btn-emph:hover { background: var(--sapBrandHover); }
+    .btn-def { background: #fff; color: var(--sapButton_Lite_TextColor); border-color: var(--sapButton_BorderColor); }
+    .btn-def:hover { background: #eaecee; }
+    @media (max-width: 820px) {
+      .header .wrap { grid-template-columns: auto 1fr; }
+      .actions { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; }
+      .avatar { width: 64px; height: 64px; }
+      .header h1 { font-size: 26px; }
+    }
+
+    /* Anchor bar */
+    .anchors { background: #fff; box-shadow: 0 2px 2px -2px rgba(34,53,72,.15); }
+    .anchors .wrap { display: flex; gap: 4px; overflow-x: auto; }
+    .anchors a { padding: 12px 14px; color: var(--sapContentLabelColor); font-weight: 700; border-bottom: 3px solid transparent; white-space: nowrap; }
+    .anchors a:hover { color: var(--sapBrandColor); text-decoration: none; }
+    .anchors a.on { color: var(--sapBrandColor); border-bottom-color: var(--sapBrandColor); }
+
+    /* Sections */
+    section { padding: 32px 0 8px; }
+    h2 { font-size: 20px; font-weight: 700; margin: 0 0 4px; color: var(--sapGroupTitleColor); }
+    .sub { margin: 0 0 18px; color: var(--sapContentLabelColor); }
+
+    .card { background: var(--sapTileBackground); border-radius: 12px; box-shadow: var(--sapContent_Shadow0); overflow: hidden; }
+    .card-h { display: flex; align-items: center; gap: 12px; padding: 16px; border-bottom: 1px solid var(--sapList_BorderColor); }
+    .card-h .ico { width: 40px; height: 40px; border-radius: 8px; display: grid; place-items: center; flex: none; }
+    .card-h .ico svg { width: 20px; height: 20px; }
+    .card-h h3 { margin: 0; font-size: 16px; font-weight: 700; }
+    .card-h p { margin: 0; font-size: 13px; color: var(--sapContentLabelColor); }
+    .list { list-style: none; margin: 0; padding: 0; }
+    .list li { padding: 10px 16px; border-bottom: 1px solid var(--sapList_BorderColor); display: grid; grid-template-columns: 150px 1fr; gap: 12px; }
+    .list li:last-child { border-bottom: 0; }
+    .list b { font-size: 14px; }
+    .list span { color: var(--sapContentLabelColor); }
+    @media (max-width: 560px) { .list li { grid-template-columns: 1fr; gap: 2px; } }
+
+    .grid2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 16px; }
+    @media (max-width: 860px) { .grid2 { grid-template-columns: minmax(0,1fr); } }
+
+    .shot { padding: 0; }
+    .shot img { display: block; width: 100%; height: auto; }
+    .shot figcaption { padding: 10px 16px; font-size: 13px; color: var(--sapContentLabelColor); border-top: 1px solid var(--sapList_BorderColor); }
+    figure { margin: 0; }
+
+    /* Wizard-like steps */
+    .wizard { padding: 8px 0; }
+    .wstep { display: grid; grid-template-columns: 32px 1fr; gap: 16px; padding: 14px 20px; position: relative; }
+    .wstep::after { content: ""; position: absolute; left: 35px; top: 46px; bottom: -14px; width: 2px; background: #d9e0e7; }
+    .wstep:last-child::after { display: none; }
+    .wnum { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--sapBrandColor); color: var(--sapBrandColor); background: #fff; display: grid; place-items: center; font-weight: 700; position: relative; z-index: 1; }
+    .wstep h4 { margin: 5px 0 2px; font-size: 15px; }
+    .wstep p { margin: 0; color: var(--sapContentLabelColor); }
+    .copy { margin-top: 8px; display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--sapButton_BorderColor); background: #fff; color: var(--sapButton_Lite_TextColor); font: 700 13px "72", Arial, sans-serif; cursor: pointer; }
+    .copy:hover { background: #eaecee; }
+    .copy code { background: none; padding: 0; color: var(--sapTextColor); font-weight: 400; }
+
+    /* Message strips */
+    .strip { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; border-radius: 8px; border: 1px solid; margin-top: 12px; }
+    .strip svg { width: 16px; height: 16px; flex: none; margin-top: 2px; }
+    .strip.info { background: var(--sapInformationBg); border-color: var(--sapInformationBorder); }
+    .strip.info svg { color: var(--sapInformationBorder); }
+    .strip.warn { background: var(--sapWarningBg); border-color: var(--sapWarningBorder); }
+    .strip.warn svg { color: var(--sapWarningBorder); }
+
+    footer { margin-top: 40px; background: #fff; border-top: 1px solid var(--sapList_BorderColor); color: var(--sapContentLabelColor); font-size: 13px; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 18px; padding-bottom: 18px; }
+    footer nav { display: flex; gap: 16px; }
+  </style>
+</head>
+<body>
+  <header class="shell">
+    <div class="wrap">
+      <img class="logo" src="img/store-icon.png" alt="" />
+      <span class="title">UI5 Debugger</span>
+      <span class="secondary">Chrome DevTools para SAPUI5 / Fiori</span>
+      <nav>
+        <a class="lite hide-sm" href="#recursos">Recursos</a>
+        <a class="lite" href="#instalar">Instalar</a>
+        <a class="lite" href="https://github.com/Renato-FO/ui5-devtools" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="header">
+    <div class="wrap">
+      <img class="avatar" src="img/store-icon.png" alt="Ícone do UI5 Debugger" />
+      <div>
+        <h1>UI5 Debugger</h1>
+        <p class="subtitle">Inspecione controles e modelos, decodifique e reenvie OData, crie mocks e compare respostas — direto no DevTools.</p>
+        <div class="attrs">
+          <div class="attr"><span>Versão</span><b id="ver">1.0.1</b></div>
+          <div class="attr"><span>Navegadores</span><b>Chrome · Edge · Brave</b></div>
+          <div class="attr"><span>Licença</span><b>Apache 2.0</b></div>
+          <div class="attr"><span>Status</span><span class="status">Em breve na Chrome Web Store</span></div>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="btn btn-emph" href="ui5-debugger.zip" download>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>
+          Baixar extensão (.zip)
+        </a>
+        <a class="btn btn-def" href="#instalar">Como instalar</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="anchors">
+    <div class="wrap">
+      <a class="on" href="#visao">Visão geral</a>
+      <a href="#recursos">Recursos</a>
+      <a href="#instalar">Instalação</a>
+      <a href="#privacidade">Privacidade</a>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <section id="visao">
+      <figure class="card shot">
+        <img src="img/componentes.jpg" width="1280" height="800" alt="Aba Componentes: árvore de controles UI5 com propriedades editáveis ao vivo" />
+        <figcaption>Aba Componentes — árvore de controles com propriedades tipadas e aplicação imediata.</figcaption>
+      </figure>
+    </section>
+
+    <section id="recursos">
+      <h2>Recursos</h2>
+      <p class="sub">Duas abas no DevTools, pensadas para o dia a dia de quem depura apps UI5.</p>
+      <div class="grid2">
+        <div class="card">
+          <div class="card-h">
+            <div class="ico" style="background:#e1f4ff;color:#0064d9"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h13l-4-4M17 17H4l4 4"/></svg></div>
+            <div><h3>Rede</h3><p>Requisições OData sem adivinhação</p></div>
+          </div>
+          <ul class="list">
+            <li><b>Captura e filtros</b><span>Batch, GET, $value, erros, mocked e replayed, com busca por URL.</span></li>
+            <li><b>Decodificação</b><span>URL OData legível, editor de $filter e opções de sistema.</span></li>
+            <li><b>Replay e edição</b><span>Reenvio de requisições e sub-requisições $batch, com X-CSRF-Token automático.</span></li>
+            <li><b>Diff</b><span>Compare duas requisições ou respostas, estrutural ou por linha.</span></li>
+            <li><b>Mock local</b><span>Intercepte fetch/XHR por regra, inclusive dentro de $batch.</span></li>
+            <li><b>$metadata e export</b><span>Explore EntitySets e exporte como cURL ou fetch().</span></li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-h">
+            <div class="ico" style="background:#f1ecff;color:#7858ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><path d="M6.5 10v4.5a1 1 0 0 0 1 1H14"/></svg></div>
+            <div><h3>Componentes</h3><p>Controles e modelos ao vivo</p></div>
+          </div>
+          <ul class="list">
+            <li><b>Árvore de controles</b><span>Inclui iframes acessíveis, com destaque na página.</span></li>
+            <li><b>Element picker</b><span>Clique na tela e caia direto no controle.</span></li>
+            <li><b>Edição ao vivo</b><span>Propriedades, bindings e dados de JSONModel sem recarregar.</span></li>
+            <li><b>Busca reversa</b><span>Por ID, texto exibido ou <code>model&gt;path</code>.</span></li>
+            <li><b>Cross-tab</b><span>De um valor da resposta OData para o controle que o exibe.</span></li>
+          </ul>
+        </div>
+      </div>
+      <figure class="card shot" style="margin-top:16px">
+        <img src="img/inspector.jpg" width="1280" height="800" loading="lazy" alt="Inspetor de modelos com edição de valores e busca de controles" />
+        <figcaption>Inspetor de modelos — edite valores e encontre os controles que os usam.</figcaption>
+      </figure>
+    </section>
+
+    <section id="instalar">
+      <h2>Instalação</h2>
+      <p class="sub">Enquanto a extensão não sai na Chrome Web Store, instale manualmente em menos de um minuto.</p>
+      <div class="card wizard">
+        <div class="wstep"><div class="wnum">1</div><div>
+          <h4>Baixe e extraia o .zip</h4>
+          <p><a href="ui5-debugger.zip" download>Baixe o arquivo</a> e extraia para uma pasta fixa (ex.: <code>Documentos/ui5-debugger</code>). Não apague a pasta depois — o Chrome carrega a extensão dela.</p>
+        </div></div>
+        <div class="wstep"><div class="wnum">2</div><div>
+          <h4>Abra a página de extensões</h4>
+          <p>Cole na barra de endereços (no Edge, <code>edge://extensions</code>):</p>
+          <button class="copy" data-copy="chrome://extensions"><code>chrome://extensions</code> <span>Copiar</span></button>
+        </div></div>
+        <div class="wstep"><div class="wnum">3</div><div>
+          <h4>Ative o Modo do desenvolvedor</h4>
+          <p>Chave no canto superior direito da página.</p>
+        </div></div>
+        <div class="wstep"><div class="wnum">4</div><div>
+          <h4>Carregue a pasta</h4>
+          <p>Clique em <b>Carregar sem compactação</b> e selecione a pasta extraída — a que contém o <code>manifest.json</code>.</p>
+        </div></div>
+        <div class="wstep"><div class="wnum">5</div><div>
+          <h4>Abra o DevTools</h4>
+          <p>Em qualquer app UI5, pressione <kbd>F12</kbd> e procure a aba <b>UI5 Debugger</b>.</p>
+        </div></div>
+      </div>
+      <div class="strip info">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>
+        <div><b>Atualizando:</b> baixe o novo .zip, substitua o conteúdo da mesma pasta e clique em ↻ no card da extensão em <code>chrome://extensions</code>.</div>
+      </div>
+      <div class="strip warn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.01"/></svg>
+        <div><b>Aviso do Chrome:</b> extensões instaladas em modo do desenvolvedor podem gerar um alerta ao abrir o navegador. É esperado — basta mantê-la ativa.</div>
+      </div>
+    </section>
+
+    <section id="privacidade">
+      <h2>Privacidade</h2>
+      <div class="strip info" style="margin-top:10px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <div>Nenhum dado sai do seu navegador: sem telemetria, sem analytics, sem servidores externos. A permissão <code>storage</code> só guarda localmente suas regras de mock e preferências. <a href="https://github.com/Renato-FO/ui5-devtools/blob/main/PRIVACY.md" target="_blank" rel="noopener">Política completa</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>UI5 Debugger · código aberto (Apache 2.0) · projeto independente, não afiliado à SAP SE</span>
+      <nav>
+        <a href="https://github.com/Renato-FO/ui5-devtools" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/Renato-FO/ui5-devtools/issues" target="_blank" rel="noopener">Reportar problema</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.copy').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var s = b.querySelector('span');
+        (navigator.clipboard ? navigator.clipboard.writeText(b.getAttribute('data-copy')) : Promise.reject()).then(function () {
+          s.textContent = 'Copiado'; setTimeout(function () { s.textContent = 'Copiar'; }, 1500);
+        }).catch(function () {});
+      });
+    });
+    var links = document.querySelectorAll('.anchors a');
+    var secs = Array.prototype.map.call(links, function (a) { return document.querySelector(a.getAttribute('href')); });
+    function spy() {
+      var y = window.scrollY + 120, idx = 0;
+      secs.forEach(function (s, i) { if (s && s.offsetTop <= y) idx = i; });
+      links.forEach(function (a, i) { a.classList.toggle('on', i === idx); });
+    }
+    window.addEventListener('scroll', spy, { passive: true });
+    fetch('version.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
+      if (v && v.version) document.getElementById('ver').textContent = v.version;
+    }).catch(function () {});
+  </script>
+</body>
+</html>
