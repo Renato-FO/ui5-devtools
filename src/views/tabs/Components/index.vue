@@ -14,6 +14,7 @@ const ui5Version = ref(null);
 
 const selectedControlId = ref(null);
 const selectedFramePathKey = ref("");
+const lastSelectedControl = ref(null);
 const activeSubView = ref("controls");
 
 const searchQuery = ref("");
@@ -189,7 +190,11 @@ const selectedControl = computed(() => {
       selectedControlId.value,
       selectedFramePathKey.value
     ) || findNodeWithAncestors(componentTree.value, selectedControlId.value, "");
-  return match ? match.node : null;
+  if (match) return match.node;
+  if (lastSelectedControl.value?.id === selectedControlId.value) {
+    return lastSelectedControl.value;
+  }
+  return null;
 });
 
 const searchResult = computed(() =>
@@ -213,6 +218,9 @@ async function getComponents({ preserveSelection = false } = {}) {
   if (!preserveSelection) {
     selectedControlId.value = null;
     selectedFramePathKey.value = "";
+    lastSelectedControl.value = null;
+  } else if (selectedControl.value) {
+    lastSelectedControl.value = selectedControl.value;
   }
 
   try {
@@ -240,7 +248,12 @@ async function getComponents({ preserveSelection = false } = {}) {
       ) {
         ui5NotDetected.value = true;
       }
-      if (preserveSelection && selectedControlId.value && !selectedControl.value) {
+      if (
+        preserveSelection &&
+        selectedControlId.value &&
+        !selectedControl.value &&
+        lastSelectedControl.value?.id !== selectedControlId.value
+      ) {
         selectedControlId.value = null;
         selectedFramePathKey.value = "";
       }

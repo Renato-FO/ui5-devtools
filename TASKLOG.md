@@ -1,3 +1,23 @@
+2026-12-01
+Status: ✅ Completed
+Task: Add filters to WaterfallModal, deduplicate Network requests, and package dist zip for Chrome Web Store.
+
+Implementation:
+- Added text search and type/status filters (`All`, `$batch`, `GET`, `POST`, `Erros`, `Mocked`) to `src/views/tabs/Network/components/WaterfallModal.vue`.
+- Added request deduplication in `ingestRawRequest` in `src/views/tabs/Network/index.vue` to prevent duplicate entries when the same request arrives from both `devTools.js` and `networkHook.js`.
+- Built `dist/` with `npm run build` and packaged `ui5-devtools-dist.zip`.
+
+2026-11-30
+Status: ✅ Completed
+Task: Implement OData Timeline / Waterfall performance view in Network tab.
+
+Implementation:
+- Created `src/utils/waterfall.js` to compute chronological timeline offsets, bar percentages, slow-request flags, and duplicate OData call detection.
+- Created `src/views/tabs/Network/components/WaterfallModal.vue` displaying summary metrics, slow-request threshold filter, and interactive waterfall bars that select the corresponding request.
+- Integrated `WaterfallModal` and a `Timeline` toolbar button into `src/views/tabs/Network/index.vue`.
+- Updated `design.md` with `WaterfallModal.vue` in the Mermaid component diagram.
+- Verified `npm run build` succeeds cleanly.
+
 2026-11-27
 Status: ⚠️ Partially Completed
 Task: Implement differential features beyond official SAP UI5 DevTools (replay/edit `$batch` & queries, diff, cURL/fetch export, `$metadata` inspector, local OData mock, live binding/model editing, reverse search, and complete `decodeTab`/`payloadTab`).
@@ -25,6 +45,26 @@ Reference affected files:
 - `src/views/tabs/Network/index.vue`
 - `src/views/tabs/Network/components/payloadTab.vue`
 
+2026-12-01
+Status: ✅ Completed
+Task: Add filters to WaterfallModal, deduplicate Network requests, and package dist zip for Chrome Web Store.
+
+Implementation:
+- Added text search and type/status filters (`All`, `$batch`, `GET`, `POST`, `Erros`, `Mocked`) to `src/views/tabs/Network/components/WaterfallModal.vue`.
+- Added request deduplication in `ingestRawRequest` in `src/views/tabs/Network/index.vue` to prevent duplicate entries when the same request arrives from both `devTools.js` and `networkHook.js`.
+- Built `dist/` with `npm run build` and packaged `ui5-devtools-dist.zip`.
+
+2026-11-30
+Status: ✅ Completed
+Task: Implement OData Timeline / Waterfall performance view in Network tab.
+
+Implementation:
+- Created `src/utils/waterfall.js` to compute chronological timeline offsets, bar percentages, slow-request flags, and duplicate OData call detection.
+- Created `src/views/tabs/Network/components/WaterfallModal.vue` displaying summary metrics, slow-request threshold filter, and interactive waterfall bars that select the corresponding request.
+- Integrated `WaterfallModal` and a `Timeline` toolbar button into `src/views/tabs/Network/index.vue`.
+- Updated `design.md` with `WaterfallModal.vue` in the Mermaid component diagram.
+- Verified `npm run build` succeeds cleanly.
+
 2026-11-27
 Status: ⚠️ Partially Completed
 Task: Implement differential features beyond official SAP UI5 DevTools (replay/edit `$batch` & queries, diff, cURL/fetch export, `$metadata` inspector, local OData mock, live binding/model editing, reverse search, and complete `decodeTab`/`payloadTab`).
@@ -50,6 +90,26 @@ Implementation:
 Reference affected files:
 - `src/views/tabs/Network/index.vue`
 
+2026-12-01
+Status: ✅ Completed
+Task: Add filters to WaterfallModal, deduplicate Network requests, and package dist zip for Chrome Web Store.
+
+Implementation:
+- Added text search and type/status filters (`All`, `$batch`, `GET`, `POST`, `Erros`, `Mocked`) to `src/views/tabs/Network/components/WaterfallModal.vue`.
+- Added request deduplication in `ingestRawRequest` in `src/views/tabs/Network/index.vue` to prevent duplicate entries when the same request arrives from both `devTools.js` and `networkHook.js`.
+- Built `dist/` with `npm run build` and packaged `ui5-devtools-dist.zip`.
+
+2026-11-30
+Status: ✅ Completed
+Task: Implement OData Timeline / Waterfall performance view in Network tab.
+
+Implementation:
+- Created `src/utils/waterfall.js` to compute chronological timeline offsets, bar percentages, slow-request flags, and duplicate OData call detection.
+- Created `src/views/tabs/Network/components/WaterfallModal.vue` displaying summary metrics, slow-request threshold filter, and interactive waterfall bars that select the corresponding request.
+- Integrated `WaterfallModal` and a `Timeline` toolbar button into `src/views/tabs/Network/index.vue`.
+- Updated `design.md` with `WaterfallModal.vue` in the Mermaid component diagram.
+- Verified `npm run build` succeeds cleanly.
+
 2026-11-27
 Status: ⚠️ Partially Completed
 Task: Implement differential features beyond official SAP UI5 DevTools (replay/edit `$batch` & queries, diff, cURL/fetch export, `$metadata` inspector, local OData mock, live binding/model editing, reverse search, and complete `decodeTab`/`payloadTab`).
@@ -73,6 +133,26 @@ Implementation:
 
 Reference affected files:
 - `src/views/tabs/Network/components/testTab.vue`
+
+2026-12-01
+Status: ✅ Completed
+Task: Add filters to WaterfallModal, deduplicate Network requests, and package dist zip for Chrome Web Store.
+
+Implementation:
+- Added text search and type/status filters (`All`, `$batch`, `GET`, `POST`, `Erros`, `Mocked`) to `src/views/tabs/Network/components/WaterfallModal.vue`.
+- Added request deduplication in `ingestRawRequest` in `src/views/tabs/Network/index.vue` to prevent duplicate entries when the same request arrives from both `devTools.js` and `networkHook.js`.
+- Built `dist/` with `npm run build` and packaged `ui5-devtools-dist.zip`.
+
+2026-11-30
+Status: ✅ Completed
+Task: Implement OData Timeline / Waterfall performance view in Network tab.
+
+Implementation:
+- Created `src/utils/waterfall.js` to compute chronological timeline offsets, bar percentages, slow-request flags, and duplicate OData call detection.
+- Created `src/views/tabs/Network/components/WaterfallModal.vue` displaying summary metrics, slow-request threshold filter, and interactive waterfall bars that select the corresponding request.
+- Integrated `WaterfallModal` and a `Timeline` toolbar button into `src/views/tabs/Network/index.vue`.
+- Updated `design.md` with `WaterfallModal.vue` in the Mermaid component diagram.
+- Verified `npm run build` succeeds cleanly.
 
 2026-11-27
 Status: ⚠️ Partially Completed
@@ -98,6 +178,26 @@ Implementation:
 Reference affected files:
 - `src/views/tabs/Network/components/responseTab.vue`
 - `src/views/tabs/Network/components/testTab.vue`
+
+2026-12-01
+Status: ✅ Completed
+Task: Add filters to WaterfallModal, deduplicate Network requests, and package dist zip for Chrome Web Store.
+
+Implementation:
+- Added text search and type/status filters (`All`, `$batch`, `GET`, `POST`, `Erros`, `Mocked`) to `src/views/tabs/Network/components/WaterfallModal.vue`.
+- Added request deduplication in `ingestRawRequest` in `src/views/tabs/Network/index.vue` to prevent duplicate entries when the same request arrives from both `devTools.js` and `networkHook.js`.
+- Built `dist/` with `npm run build` and packaged `ui5-devtools-dist.zip`.
+
+2026-11-30
+Status: ✅ Completed
+Task: Implement OData Timeline / Waterfall performance view in Network tab.
+
+Implementation:
+- Created `src/utils/waterfall.js` to compute chronological timeline offsets, bar percentages, slow-request flags, and duplicate OData call detection.
+- Created `src/views/tabs/Network/components/WaterfallModal.vue` displaying summary metrics, slow-request threshold filter, and interactive waterfall bars that select the corresponding request.
+- Integrated `WaterfallModal` and a `Timeline` toolbar button into `src/views/tabs/Network/index.vue`.
+- Updated `design.md` with `WaterfallModal.vue` in the Mermaid component diagram.
+- Verified `npm run build` succeeds cleanly.
 
 2026-11-27
 Status: ⚠️ Partially Completed
@@ -128,6 +228,26 @@ Reference affected files:
 - `src/views/tabs/Network/components/payloadTab.vue`
 - `src/views/tabs/Network/components/decodeTab.vue`
 
+2026-12-01
+Status: ✅ Completed
+Task: Add filters to WaterfallModal, deduplicate Network requests, and package dist zip for Chrome Web Store.
+
+Implementation:
+- Added text search and type/status filters (`All`, `$batch`, `GET`, `POST`, `Erros`, `Mocked`) to `src/views/tabs/Network/components/WaterfallModal.vue`.
+- Added request deduplication in `ingestRawRequest` in `src/views/tabs/Network/index.vue` to prevent duplicate entries when the same request arrives from both `devTools.js` and `networkHook.js`.
+- Built `dist/` with `npm run build` and packaged `ui5-devtools-dist.zip`.
+
+2026-11-30
+Status: ✅ Completed
+Task: Implement OData Timeline / Waterfall performance view in Network tab.
+
+Implementation:
+- Created `src/utils/waterfall.js` to compute chronological timeline offsets, bar percentages, slow-request flags, and duplicate OData call detection.
+- Created `src/views/tabs/Network/components/WaterfallModal.vue` displaying summary metrics, slow-request threshold filter, and interactive waterfall bars that select the corresponding request.
+- Integrated `WaterfallModal` and a `Timeline` toolbar button into `src/views/tabs/Network/index.vue`.
+- Updated `design.md` with `WaterfallModal.vue` in the Mermaid component diagram.
+- Verified `npm run build` succeeds cleanly.
+
 2026-11-27
 Status: ⚠️ Partially Completed
 Task: Implement differential features beyond official SAP UI5 DevTools (replay/edit `$batch` & queries, diff, cURL/fetch export, `$metadata` inspector, local OData mock, live binding/model editing, reverse search, and complete `decodeTab`/`payloadTab`).
@@ -154,6 +274,26 @@ Reference affected files:
 - `src/views/tabs/Network/components/payloadTab.vue`
 - `src/views/tabs/Network/components/decodeTab.vue`
 
+2026-12-01
+Status: ✅ Completed
+Task: Add filters to WaterfallModal, deduplicate Network requests, and package dist zip for Chrome Web Store.
+
+Implementation:
+- Added text search and type/status filters (`All`, `$batch`, `GET`, `POST`, `Erros`, `Mocked`) to `src/views/tabs/Network/components/WaterfallModal.vue`.
+- Added request deduplication in `ingestRawRequest` in `src/views/tabs/Network/index.vue` to prevent duplicate entries when the same request arrives from both `devTools.js` and `networkHook.js`.
+- Built `dist/` with `npm run build` and packaged `ui5-devtools-dist.zip`.
+
+2026-11-30
+Status: ✅ Completed
+Task: Implement OData Timeline / Waterfall performance view in Network tab.
+
+Implementation:
+- Created `src/utils/waterfall.js` to compute chronological timeline offsets, bar percentages, slow-request flags, and duplicate OData call detection.
+- Created `src/views/tabs/Network/components/WaterfallModal.vue` displaying summary metrics, slow-request threshold filter, and interactive waterfall bars that select the corresponding request.
+- Integrated `WaterfallModal` and a `Timeline` toolbar button into `src/views/tabs/Network/index.vue`.
+- Updated `design.md` with `WaterfallModal.vue` in the Mermaid component diagram.
+- Verified `npm run build` succeeds cleanly.
+
 2026-11-27
 Status: ⚠️ Partially Completed
 Task: Implement differential features beyond official SAP UI5 DevTools (replay/edit `$batch` & queries, diff, cURL/fetch export, `$metadata` inspector, local OData mock, live binding/model editing, reverse search, and complete `decodeTab`/`payloadTab`).
@@ -177,6 +317,26 @@ Implementation:
 
 Reference affected files:
 - `src/views/tabs/Network/components/testTab.vue`
+
+2026-12-01
+Status: ✅ Completed
+Task: Add filters to WaterfallModal, deduplicate Network requests, and package dist zip for Chrome Web Store.
+
+Implementation:
+- Added text search and type/status filters (`All`, `$batch`, `GET`, `POST`, `Erros`, `Mocked`) to `src/views/tabs/Network/components/WaterfallModal.vue`.
+- Added request deduplication in `ingestRawRequest` in `src/views/tabs/Network/index.vue` to prevent duplicate entries when the same request arrives from both `devTools.js` and `networkHook.js`.
+- Built `dist/` with `npm run build` and packaged `ui5-devtools-dist.zip`.
+
+2026-11-30
+Status: ✅ Completed
+Task: Implement OData Timeline / Waterfall performance view in Network tab.
+
+Implementation:
+- Created `src/utils/waterfall.js` to compute chronological timeline offsets, bar percentages, slow-request flags, and duplicate OData call detection.
+- Created `src/views/tabs/Network/components/WaterfallModal.vue` displaying summary metrics, slow-request threshold filter, and interactive waterfall bars that select the corresponding request.
+- Integrated `WaterfallModal` and a `Timeline` toolbar button into `src/views/tabs/Network/index.vue`.
+- Updated `design.md` with `WaterfallModal.vue` in the Mermaid component diagram.
+- Verified `npm run build` succeeds cleanly.
 
 2026-11-27
 Status: ⚠️ Partially Completed

@@ -17,6 +17,7 @@ import DiffModal from "./components/DiffModal.vue";
 import ExportModal from "./components/ExportModal.vue";
 import MetadataDrawer from "./components/MetadataDrawer.vue";
 import MockManagerModal from "./components/MockManagerModal.vue";
+import WaterfallModal from "./components/WaterfallModal.vue";
 
 registerBatchParsers({ parseBatchRequest, parseBatchResponse });
 
@@ -48,6 +49,8 @@ const showMocks = ref(false);
 const mockPrefill = ref(null);
 const mockRules = ref([]);
 const mockGlobalEnabled = ref(true);
+
+const showWaterfall = ref(false);
 
 const decodeOverrideRequest = ref(null);
 
@@ -88,6 +91,24 @@ function ingestRawRequest(raw, explicitTabId = null) {
   const normalized = normalizeRequest(raw);
   if (normalized.isBatch) {
     normalized.isExpanded = false;
+  }
+
+  // Deduplicate requests arriving from both devTools.js (onRequestFinished) and networkHook.js
+  const recentLimit = Math.min(requests.value.length, 20);
+  for (let i = 0; i < recentLimit; i += 1) {
+    const existing = requests.value[i];
+    if (
+      existing.method === normalized.method &&
+      existing.url === normalized.url &&
+      existing.status === normalized.status &&
+      Math.abs((existing.timestamp || 0) - (normalized.timestamp || 0)) < 1500
+    ) {
+      if (normalized.isMocked && !existing.isMocked) {
+        existing.isMocked = true;
+        existing.mockRuleId = normalized.mockRuleId;
+      }
+      return;
+    }
   }
 
   requests.value.unshift(normalized);
@@ -555,6 +576,13 @@ function handleMocksUpdated({ rules, enabled }) {
               {{ mockRules.length }}
             </span>
           </button>
+          <button
+            type="button"
+            @click="showWaterfall = true"
+            class="px-2.5 py-1 text-xs bg-gray-700 hover:bg-gray-600 text-gray-200 rounded"
+          >
+            Timeline
+          </button>
         </div>
 
         <input
@@ -976,6 +1004,12 @@ function handleMocksUpdated({ rules, enabled }) {
       :tabId="inspectedTabId"
       @close="showMocks = false"
       @rules-updated="handleMocksUpdated"
+    />
+    <WaterfallModal
+      :open="showWaterfall"
+      :requests="requests"
+      @close="showWaterfall = false"
+      @select-request="selectedRequestId = $event"
     />
   </div>
 </template>

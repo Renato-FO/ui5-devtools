@@ -138,19 +138,21 @@ function submitPropertyEdit(prop) {
   };
 
   const previousValue = prop.value;
+  const targetControlId = props.control.id;
+  const targetFramePath = Array.isArray(props.control.framePath) ? props.control.framePath : [];
   emit("update-property", {
-    controlId: props.control.id,
+    controlId: targetControlId,
     propertyName: prop.name,
     value: coerced.value,
-    framePath: Array.isArray(props.control.framePath) ? props.control.framePath : [],
+    framePath: targetFramePath,
     done: (res) => {
       if (res && res.ok) {
         undoStack.value.push({
           kind: "property",
-          controlId: props.control.id,
+          controlId: targetControlId,
           propertyName: prop.name,
           previousValue,
-          framePath: Array.isArray(props.control.framePath) ? props.control.framePath : [],
+          framePath: targetFramePath,
         });
         if (res.appliedValue !== undefined) {
           propDrafts.value = {
@@ -214,19 +216,21 @@ function submitBindingEdit(binding) {
   };
 
   const previousValue = binding.value;
+  const targetControlId = props.control.id;
+  const targetFramePath = Array.isArray(props.control.framePath) ? props.control.framePath : [];
   emit("update-binding", {
-    controlId: props.control.id,
+    controlId: targetControlId,
     propertyName: binding.property,
     value: coerced.value,
-    framePath: Array.isArray(props.control.framePath) ? props.control.framePath : [],
+    framePath: targetFramePath,
     done: (res) => {
       if (res && res.ok) {
         undoStack.value.push({
           kind: "binding",
-          controlId: props.control.id,
+          controlId: targetControlId,
           propertyName: binding.property,
           previousValue,
-          framePath: Array.isArray(props.control.framePath) ? props.control.framePath : [],
+          framePath: targetFramePath,
         });
         if (res.appliedValue !== undefined) {
           bindingDrafts.value = {

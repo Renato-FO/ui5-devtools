@@ -44,6 +44,7 @@ const draft = ref({
 });
 
 const isBatchEditMode = ref(false);
+const sendViaBatch = ref(false);
 const batchParts = ref([]);
 const isSending = ref(false);
 const replayResult = ref(null);
@@ -80,14 +81,24 @@ function initFromProps() {
   replayResult.value = null;
   replayError.value = "";
   isSending.value = false;
+  sendViaBatch.value = false;
 
   if (props.initialUrl && props.initialUrl.trim() !== "") {
     isBatchEditMode.value = false;
     batchParts.value = [];
+    const baseReq = props.targetRequest;
+    const inheritedHeaders = baseReq
+      ? baseReq.isSubRequest
+        ? mergeSubRequestHeaders(props.parentRequest?.requestHeaders, baseReq.requestHeaders)
+        : cloneHeaders(baseReq.requestHeaders)
+      : [];
     draft.value = {
       method: "GET",
       url: props.initialUrl.trim(),
-      headers: [{ name: "Accept", value: "application/json" }],
+      headers:
+        inheritedHeaders.length > 0
+          ? inheritedHeaders
+          : [{ name: "Accept", value: "application/json" }],
       body: "",
       fetchCsrfToken: false,
       csrfUrl: "",
@@ -232,14 +243,44 @@ async function executeReplay() {
     }
   }
 
-  const method = String(draft.value.method || "GET").toUpperCase();
-  const effectiveBody =
+  let method = String(draft.value.method || "GET").toUpperCase();
+  let effectiveUrl = targetUrl;
+  let effectiveBody =
     method === "GET" || method === "HEAD" ? null : bodyToSend;
+
+  if (!isBatchEditMode.value && sendViaBatch.value) {
+    const baseRoot =
+      props.targetRequest?.serviceRoot?.replace(/\/+$/, "") ||
+      targetUrl.replace(/\/[^/]*(\?.*)?$/, "");
+    let subUrl = targetUrl;
+    if (baseRoot && targetUrl.startsWith(baseRoot)) {
+      subUrl = targetUrl.slice(baseRoot.length).replace(/^\/+/, "") || "/";
+    }
+    const built = buildBatchPayload([
+      {
+        method,
+        url: subUrl,
+        headers: headersToSend,
+        bodyRaw: effectiveBody || "",
+      },
+    ]);
+    effectiveUrl = `${baseRoot}/$batch`;
+    method = "POST";
+    effectiveBody = built.body;
+    const ctIdx = headersToSend.findIndex(
+      (h) => h.name.toLowerCase() === "content-type"
+    );
+    if (ctIdx >= 0) {
+      headersToSend[ctIdx].value = built.contentType;
+    } else {
+      headersToSend.push({ name: "Content-Type", value: built.contentType });
+    }
+  }
 
   try {
     const res = await executePageFetch({
       tabId: props.tabId,
-      url: targetUrl,
+      url: effectiveUrl,
       method,
       headers: headersToSend,
       body: effectiveBody,
@@ -345,6 +386,17 @@ async function executeReplay() {
               class="rounded bg-gray-800 border-gray-600"
             />
             <span>Buscar X-CSRF-Token automaticamente</span>
+          </label>
+          <label
+            v-if="!isBatchEditMode"
+            class="flex items-center gap-2 text-gray-300 cursor-pointer"
+          >
+            <input
+              v-model="sendViaBatch"
+              type="checkbox"
+              class="rounded bg-gray-800 border-gray-600"
+            />
+            <span>Enviar via $batch</span>
           </label>
           <input
             v-if="draft.fetchCsrfToken"

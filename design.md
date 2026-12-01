@@ -35,6 +35,7 @@ flowchart TD
         C --> L[ExportModal.vue]
         C --> M[MetadataDrawer.vue]
         C --> N[MockManagerModal.vue]
+        C --> O[WaterfallModal.vue]
     end
 
     subgraph "Shared Tree Nodes"
