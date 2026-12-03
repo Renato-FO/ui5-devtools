@@ -1,6 +1,6 @@
 import { ref } from "vue";
 
-const VALID_TABS = new Set(["Network", "Components"]);
+const VALID_TABS = new Set(["Network", "Components", "Events", "Router"]);
 const VALID_MODES = new Set(["all", "value", "model"]);
 
 const activeTab = ref("Network");

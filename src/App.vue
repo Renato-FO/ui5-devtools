@@ -1,6 +1,8 @@
 <script setup>
 import NetworkTab from "./views/tabs/Network/index.vue";
 import ComponentsTab from "./views/tabs/Components/index.vue";
+import EventsTab from "./views/tabs/Events/index.vue";
+import RouterTab from "./views/tabs/Router/index.vue";
 import { useCrossTabSearch } from "./composables/useCrossTabSearch.js";
 
 const { activeTab, setActiveTab } = useCrossTabSearch();
@@ -33,6 +35,28 @@ const { activeTab, setActiveTab } = useCrossTabSearch();
       >
         Componentes
       </button>
+      <button
+        @click="setActiveTab('Events')"
+        :class="[
+          'px-4 py-2 text-sm font-medium',
+          activeTab === 'Events'
+            ? 'bg-gray-900 text-white border-b-2 border-blue-500'
+            : 'text-gray-400 hover:bg-gray-700',
+        ]"
+      >
+        Eventos
+      </button>
+      <button
+        @click="setActiveTab('Router')"
+        :class="[
+          'px-4 py-2 text-sm font-medium',
+          activeTab === 'Router'
+            ? 'bg-gray-900 text-white border-b-2 border-blue-500'
+            : 'text-gray-400 hover:bg-gray-700',
+        ]"
+      >
+        Router
+      </button>
     </header>
 
     <main class="flex-grow flex min-h-0">
@@ -43,6 +67,8 @@ const { activeTab, setActiveTab } = useCrossTabSearch();
       -->
       <NetworkTab v-show="activeTab === 'Network'" />
       <ComponentsTab v-show="activeTab === 'Components'" />
+      <EventsTab v-show="activeTab === 'Events'" />
+      <RouterTab v-show="activeTab === 'Router'" />
     </main>
   </div>
 </template>

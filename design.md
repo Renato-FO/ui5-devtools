@@ -15,6 +15,8 @@ flowchart TD
         direction LR
         App --> B[Components/index.vue]
         App --> C[Network/index.vue]
+        App --> Q[Events/index.vue]
+        App --> R[Router/index.vue]
     end
 
     subgraph "Components Tab"
@@ -36,6 +38,7 @@ flowchart TD
         C --> M[MetadataDrawer.vue]
         C --> N[MockManagerModal.vue]
         C --> O[WaterfallModal.vue]
+        C --> P[QueryBuilderModal.vue]
     end
 
     subgraph "Shared Tree Nodes"

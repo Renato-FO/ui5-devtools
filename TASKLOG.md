@@ -1,5 +1,23 @@
 2026-12-01
 Status: ✅ Completed
+Task: Implement OData Query Builder Visual with $metadata autocomplete and bump to v1.0.3.
+
+Implementation:
+- Created `src/views/tabs/Network/components/QueryBuilderModal.vue` supporting visual construction of `$select`, `$expand`, `$filter`, `$orderby`, `$top`, `$skip`, and `$count` using EntitySets/Properties/NavigationProperties from `cachedMetadata`.
+- Integrated `QueryBuilderModal` and `Query Builder` toolbar button into `src/views/tabs/Network/index.vue`, wired to `handleInsertQuery` for one-click testing in `ReplayPanel`.
+- Updated `design.md`, bumped version to `1.0.3` in `package.json` and `manifest.json`, ran `npm run build`, and updated `ui5-devtools-dist.zip`.
+
+2026-12-01
+Status: ✅ Completed
+Task: Implement Binding Trace (origin tracking + broken binding health detection) and bump to v1.0.2.
+
+Implementation:
+- Added `_getControlOriginSafely` and `_evaluateBindingHealth` in `public/utils/controls.js` to capture `viewName`, `controllerName`, `fragmentName`, `ownerComponent`, and detect `missing_model`, `unresolved_path`, and `undefined_value` bindings.
+- Updated `src/views/tabs/Components/components/ControlInspector.vue` to display the control origin block and binding health badges.
+- Bumped version to `1.0.2` in `package.json` and `manifest.json`, ran `npm run build`, and updated `ui5-devtools-dist.zip`.
+
+2026-12-01
+Status: ✅ Completed
 Task: Add filters to WaterfallModal, deduplicate Network requests, and package dist zip for Chrome Web Store.
 
 Implementation:
@@ -44,6 +62,24 @@ Implementation:
 Reference affected files:
 - `src/views/tabs/Network/index.vue`
 - `src/views/tabs/Network/components/payloadTab.vue`
+
+2026-12-01
+Status: ✅ Completed
+Task: Implement OData Query Builder Visual with $metadata autocomplete and bump to v1.0.3.
+
+Implementation:
+- Created `src/views/tabs/Network/components/QueryBuilderModal.vue` supporting visual construction of `$select`, `$expand`, `$filter`, `$orderby`, `$top`, `$skip`, and `$count` using EntitySets/Properties/NavigationProperties from `cachedMetadata`.
+- Integrated `QueryBuilderModal` and `Query Builder` toolbar button into `src/views/tabs/Network/index.vue`, wired to `handleInsertQuery` for one-click testing in `ReplayPanel`.
+- Updated `design.md`, bumped version to `1.0.3` in `package.json` and `manifest.json`, ran `npm run build`, and updated `ui5-devtools-dist.zip`.
+
+2026-12-01
+Status: ✅ Completed
+Task: Implement Binding Trace (origin tracking + broken binding health detection) and bump to v1.0.2.
+
+Implementation:
+- Added `_getControlOriginSafely` and `_evaluateBindingHealth` in `public/utils/controls.js` to capture `viewName`, `controllerName`, `fragmentName`, `ownerComponent`, and detect `missing_model`, `unresolved_path`, and `undefined_value` bindings.
+- Updated `src/views/tabs/Components/components/ControlInspector.vue` to display the control origin block and binding health badges.
+- Bumped version to `1.0.2` in `package.json` and `manifest.json`, ran `npm run build`, and updated `ui5-devtools-dist.zip`.
 
 2026-12-01
 Status: ✅ Completed
@@ -92,6 +128,24 @@ Reference affected files:
 
 2026-12-01
 Status: ✅ Completed
+Task: Implement OData Query Builder Visual with $metadata autocomplete and bump to v1.0.3.
+
+Implementation:
+- Created `src/views/tabs/Network/components/QueryBuilderModal.vue` supporting visual construction of `$select`, `$expand`, `$filter`, `$orderby`, `$top`, `$skip`, and `$count` using EntitySets/Properties/NavigationProperties from `cachedMetadata`.
+- Integrated `QueryBuilderModal` and `Query Builder` toolbar button into `src/views/tabs/Network/index.vue`, wired to `handleInsertQuery` for one-click testing in `ReplayPanel`.
+- Updated `design.md`, bumped version to `1.0.3` in `package.json` and `manifest.json`, ran `npm run build`, and updated `ui5-devtools-dist.zip`.
+
+2026-12-01
+Status: ✅ Completed
+Task: Implement Binding Trace (origin tracking + broken binding health detection) and bump to v1.0.2.
+
+Implementation:
+- Added `_getControlOriginSafely` and `_evaluateBindingHealth` in `public/utils/controls.js` to capture `viewName`, `controllerName`, `fragmentName`, `ownerComponent`, and detect `missing_model`, `unresolved_path`, and `undefined_value` bindings.
+- Updated `src/views/tabs/Components/components/ControlInspector.vue` to display the control origin block and binding health badges.
+- Bumped version to `1.0.2` in `package.json` and `manifest.json`, ran `npm run build`, and updated `ui5-devtools-dist.zip`.
+
+2026-12-01
+Status: ✅ Completed
 Task: Add filters to WaterfallModal, deduplicate Network requests, and package dist zip for Chrome Web Store.
 
 Implementation:
@@ -133,6 +187,24 @@ Implementation:
 
 Reference affected files:
 - `src/views/tabs/Network/components/testTab.vue`
+
+2026-12-01
+Status: ✅ Completed
+Task: Implement OData Query Builder Visual with $metadata autocomplete and bump to v1.0.3.
+
+Implementation:
+- Created `src/views/tabs/Network/components/QueryBuilderModal.vue` supporting visual construction of `$select`, `$expand`, `$filter`, `$orderby`, `$top`, `$skip`, and `$count` using EntitySets/Properties/NavigationProperties from `cachedMetadata`.
+- Integrated `QueryBuilderModal` and `Query Builder` toolbar button into `src/views/tabs/Network/index.vue`, wired to `handleInsertQuery` for one-click testing in `ReplayPanel`.
+- Updated `design.md`, bumped version to `1.0.3` in `package.json` and `manifest.json`, ran `npm run build`, and updated `ui5-devtools-dist.zip`.
+
+2026-12-01
+Status: ✅ Completed
+Task: Implement Binding Trace (origin tracking + broken binding health detection) and bump to v1.0.2.
+
+Implementation:
+- Added `_getControlOriginSafely` and `_evaluateBindingHealth` in `public/utils/controls.js` to capture `viewName`, `controllerName`, `fragmentName`, `ownerComponent`, and detect `missing_model`, `unresolved_path`, and `undefined_value` bindings.
+- Updated `src/views/tabs/Components/components/ControlInspector.vue` to display the control origin block and binding health badges.
+- Bumped version to `1.0.2` in `package.json` and `manifest.json`, ran `npm run build`, and updated `ui5-devtools-dist.zip`.
 
 2026-12-01
 Status: ✅ Completed
@@ -178,6 +250,24 @@ Implementation:
 Reference affected files:
 - `src/views/tabs/Network/components/responseTab.vue`
 - `src/views/tabs/Network/components/testTab.vue`
+
+2026-12-01
+Status: ✅ Completed
+Task: Implement OData Query Builder Visual with $metadata autocomplete and bump to v1.0.3.
+
+Implementation:
+- Created `src/views/tabs/Network/components/QueryBuilderModal.vue` supporting visual construction of `$select`, `$expand`, `$filter`, `$orderby`, `$top`, `$skip`, and `$count` using EntitySets/Properties/NavigationProperties from `cachedMetadata`.
+- Integrated `QueryBuilderModal` and `Query Builder` toolbar button into `src/views/tabs/Network/index.vue`, wired to `handleInsertQuery` for one-click testing in `ReplayPanel`.
+- Updated `design.md`, bumped version to `1.0.3` in `package.json` and `manifest.json`, ran `npm run build`, and updated `ui5-devtools-dist.zip`.
+
+2026-12-01
+Status: ✅ Completed
+Task: Implement Binding Trace (origin tracking + broken binding health detection) and bump to v1.0.2.
+
+Implementation:
+- Added `_getControlOriginSafely` and `_evaluateBindingHealth` in `public/utils/controls.js` to capture `viewName`, `controllerName`, `fragmentName`, `ownerComponent`, and detect `missing_model`, `unresolved_path`, and `undefined_value` bindings.
+- Updated `src/views/tabs/Components/components/ControlInspector.vue` to display the control origin block and binding health badges.
+- Bumped version to `1.0.2` in `package.json` and `manifest.json`, ran `npm run build`, and updated `ui5-devtools-dist.zip`.
 
 2026-12-01
 Status: ✅ Completed
@@ -230,6 +320,24 @@ Reference affected files:
 
 2026-12-01
 Status: ✅ Completed
+Task: Implement OData Query Builder Visual with $metadata autocomplete and bump to v1.0.3.
+
+Implementation:
+- Created `src/views/tabs/Network/components/QueryBuilderModal.vue` supporting visual construction of `$select`, `$expand`, `$filter`, `$orderby`, `$top`, `$skip`, and `$count` using EntitySets/Properties/NavigationProperties from `cachedMetadata`.
+- Integrated `QueryBuilderModal` and `Query Builder` toolbar button into `src/views/tabs/Network/index.vue`, wired to `handleInsertQuery` for one-click testing in `ReplayPanel`.
+- Updated `design.md`, bumped version to `1.0.3` in `package.json` and `manifest.json`, ran `npm run build`, and updated `ui5-devtools-dist.zip`.
+
+2026-12-01
+Status: ✅ Completed
+Task: Implement Binding Trace (origin tracking + broken binding health detection) and bump to v1.0.2.
+
+Implementation:
+- Added `_getControlOriginSafely` and `_evaluateBindingHealth` in `public/utils/controls.js` to capture `viewName`, `controllerName`, `fragmentName`, `ownerComponent`, and detect `missing_model`, `unresolved_path`, and `undefined_value` bindings.
+- Updated `src/views/tabs/Components/components/ControlInspector.vue` to display the control origin block and binding health badges.
+- Bumped version to `1.0.2` in `package.json` and `manifest.json`, ran `npm run build`, and updated `ui5-devtools-dist.zip`.
+
+2026-12-01
+Status: ✅ Completed
 Task: Add filters to WaterfallModal, deduplicate Network requests, and package dist zip for Chrome Web Store.
 
 Implementation:
@@ -276,6 +384,24 @@ Reference affected files:
 
 2026-12-01
 Status: ✅ Completed
+Task: Implement OData Query Builder Visual with $metadata autocomplete and bump to v1.0.3.
+
+Implementation:
+- Created `src/views/tabs/Network/components/QueryBuilderModal.vue` supporting visual construction of `$select`, `$expand`, `$filter`, `$orderby`, `$top`, `$skip`, and `$count` using EntitySets/Properties/NavigationProperties from `cachedMetadata`.
+- Integrated `QueryBuilderModal` and `Query Builder` toolbar button into `src/views/tabs/Network/index.vue`, wired to `handleInsertQuery` for one-click testing in `ReplayPanel`.
+- Updated `design.md`, bumped version to `1.0.3` in `package.json` and `manifest.json`, ran `npm run build`, and updated `ui5-devtools-dist.zip`.
+
+2026-12-01
+Status: ✅ Completed
+Task: Implement Binding Trace (origin tracking + broken binding health detection) and bump to v1.0.2.
+
+Implementation:
+- Added `_getControlOriginSafely` and `_evaluateBindingHealth` in `public/utils/controls.js` to capture `viewName`, `controllerName`, `fragmentName`, `ownerComponent`, and detect `missing_model`, `unresolved_path`, and `undefined_value` bindings.
+- Updated `src/views/tabs/Components/components/ControlInspector.vue` to display the control origin block and binding health badges.
+- Bumped version to `1.0.2` in `package.json` and `manifest.json`, ran `npm run build`, and updated `ui5-devtools-dist.zip`.
+
+2026-12-01
+Status: ✅ Completed
 Task: Add filters to WaterfallModal, deduplicate Network requests, and package dist zip for Chrome Web Store.
 
 Implementation:
@@ -317,6 +443,24 @@ Implementation:
 
 Reference affected files:
 - `src/views/tabs/Network/components/testTab.vue`
+
+2026-12-01
+Status: ✅ Completed
+Task: Implement OData Query Builder Visual with $metadata autocomplete and bump to v1.0.3.
+
+Implementation:
+- Created `src/views/tabs/Network/components/QueryBuilderModal.vue` supporting visual construction of `$select`, `$expand`, `$filter`, `$orderby`, `$top`, `$skip`, and `$count` using EntitySets/Properties/NavigationProperties from `cachedMetadata`.
+- Integrated `QueryBuilderModal` and `Query Builder` toolbar button into `src/views/tabs/Network/index.vue`, wired to `handleInsertQuery` for one-click testing in `ReplayPanel`.
+- Updated `design.md`, bumped version to `1.0.3` in `package.json` and `manifest.json`, ran `npm run build`, and updated `ui5-devtools-dist.zip`.
+
+2026-12-01
+Status: ✅ Completed
+Task: Implement Binding Trace (origin tracking + broken binding health detection) and bump to v1.0.2.
+
+Implementation:
+- Added `_getControlOriginSafely` and `_evaluateBindingHealth` in `public/utils/controls.js` to capture `viewName`, `controllerName`, `fragmentName`, `ownerComponent`, and detect `missing_model`, `unresolved_path`, and `undefined_value` bindings.
+- Updated `src/views/tabs/Components/components/ControlInspector.vue` to display the control origin block and binding health badges.
+- Bumped version to `1.0.2` in `package.json` and `manifest.json`, ran `npm run build`, and updated `ui5-devtools-dist.zip`.
 
 2026-12-01
 Status: ✅ Completed
@@ -379,3 +523,14 @@ Task: Create a mock component for JsonViewer and configure for development.
 Implementation:
 - Created `src/views/tests/MockJsonViewer.vue` to display `DeclarationsSet.json`.
 - Modified `src/main.js` to conditionally mount `MockJsonViewer` during `npm run dev`.
+
+2026-12-02
+Status: ✅ Completed
+Task: Implement Events & Lifecycle Visualizer and Router & Navigation Inspector tabs.
+
+Implementation:
+- Added `startEventCapture`, `stopEventCapture`, `getCapturedEvents`, `clearCapturedEvents`, `inspectUi5Router`, `navigateUi5Hash`, and `clearNavHistory` in `src/utils/pageBridge.js`.
+- Created `src/views/tabs/Events/index.vue` to capture UI5 control events (`press`, `change`, `selectionChange`, `dataReceived`, or all events) in real time with filtering and parameter inspection.
+- Created `src/views/tabs/Router/index.vue` to inspect `sap.ui.core.routing.Router` configuration, routes, targets, active route/hash, and navigation history, with hash navigation support.
+- Registered both new tabs (`Eventos`, `Router`) in `src/App.vue` using `v-show`.
+- Added unit tests in `src/tests/eventsTab.test.js` and `src/tests/routerTab.test.js` and updated `design.md`.
